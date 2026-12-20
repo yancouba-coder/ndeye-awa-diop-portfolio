@@ -9,8 +9,13 @@ import {
   Phone,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { db } from '../lib/firebase';
 import { usePortfolioContent } from '../context/PortfolioContentContext';
 import { openOrDownloadPdf } from '../lib/pdfUtils';
+
+const WEB3FORMS_ACCESS_KEY =
+  import.meta.env.VITE_WEB3FORMS_KEY || '71d9be90-daa7-41f4-8a7d-f6dfee5916f9';
 
 const Contact = () => {
   const { content } = usePortfolioContent();
@@ -25,41 +30,83 @@ const Contact = () => {
     email: '',
     subject: '',
     message: '',
+    botcheck: '',
   });
-
-  const CONTACT_EMAIL = contact.email || 'nad82467@gmail.com';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.botcheck) return; // Honeypot anti-spam
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedSubject = formData.subject.trim() || 'Message depuis le portfolio';
+    const trimmedMessage = formData.message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+      toast.error('Merci de remplir tous les champs obligatoires.');
+      return;
+    }
+
     setIsSubmitting(true);
 
+    // 1. Best-effort backup in Firebase Firestore (never blocks email delivery)
+    const firestorePromise = db
+      ? addDoc(collection(db, 'messages'), {
+          name: trimmedName,
+          email: trimmedEmail,
+          subject: trimmedSubject,
+          message: trimmedMessage,
+          createdAt: serverTimestamp(),
+        }).catch((err) => {
+          console.warn('[Contact] Sauvegarde Firestore ignorée :', err);
+          return null;
+        })
+      : Promise.resolve(null);
+
+    // 2. Primary email delivery via Web3Forms with strict 12s timeout
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+      const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
+        signal: controller.signal,
         body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          _subject: `[Portfolio] ${formData.subject} - ${formData.name}`,
-          message: formData.message,
-          _captcha: 'false',
+          access_key: WEB3FORMS_ACCESS_KEY,
+          from_name: 'Portfolio Awa Diop (awadiop.com)',
+          subject: `[Portfolio] ${trimmedSubject} — ${trimmedName}`,
+          name: trimmedName,
+          email: trimmedEmail,
+          replyto: trimmedEmail,
+          sujet: trimmedSubject,
+          message: trimmedMessage,
+          botcheck: '',
         }),
       });
 
-      if (response.ok) {
+      const result = await response.json().catch(() => ({ success: false }));
+      await firestorePromise;
+
+      if (response.ok && result.success) {
         setIsSubmitted(true);
-        setFormData({ name: '', email: '', subject: '', message: '' });
-        toast.success('Message envoyé avec succès ! Je vous répondrai bientôt.');
+        setFormData({ name: '', email: '', subject: '', message: '', botcheck: '' });
+        toast.success('Message envoyé avec succès ! Je vous répondrai sous 24h.');
       } else {
-        throw new Error("Erreur lors de l'envoi");
+        throw new Error(result.message || "Erreur lors de l'envoi");
       }
     } catch (error) {
       console.error('Contact Form Error:', error);
-      toast.error('Une erreur est survenue lors de l’envoi du message. Veuillez réessayer.');
+      toast.error(
+        'L’envoi a échoué. Vous pouvez m’écrire directement à ' +
+          (contact.email || 'nad82467@gmail.com') +
+          '.'
+      );
     } finally {
+      window.clearTimeout(timeoutId);
       setIsSubmitting(false);
     }
   };
@@ -194,7 +241,13 @@ const Contact = () => {
                   <button
                     onClick={() => {
                       setIsSubmitted(false);
-                      setFormData({ name: '', email: '', subject: '', message: '' });
+                      setFormData({
+                        name: '',
+                        email: '',
+                        subject: '',
+                        message: '',
+                        botcheck: '',
+                      });
                     }}
                     className="text-brand-terracotta text-sm font-semibold hover:underline underline-offset-4"
                   >
@@ -203,6 +256,17 @@ const Contact = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5" name="contact">
+                  {/* Invisible anti-spam honeypot */}
+                  <input
+                    type="text"
+                    name="botcheck"
+                    value={formData.botcheck}
+                    onChange={handleChange}
+                    className="hidden"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                  />
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="name" className="block text-xs font-medium text-brand-stone mb-1.5">
@@ -250,10 +314,10 @@ const Contact = () => {
                     >
                       <option value="">Sélectionnez un sujet</option>
                       <option value="Opportunité CDI / CDD">Opportunité CDI / CDD</option>
-                      <option value="project">Projet de communication</option>
-                      <option value="collaboration">Collaboration</option>
-                      <option value="consulting">Consulting</option>
-                      <option value="other">Autre</option>
+                      <option value="Projet de communication">Projet de communication</option>
+                      <option value="Collaboration">Collaboration</option>
+                      <option value="Consulting">Consulting</option>
+                      <option value="Autre">Autre</option>
                     </select>
                   </div>
 

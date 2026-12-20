@@ -12,8 +12,10 @@ import {
   GraduationCap,
   HardDrive,
   Home,
+  Inbox,
   Loader2,
   LogOut,
+  Mail,
   MessageSquareQuote,
   RotateCcw,
   Save,
@@ -50,6 +52,15 @@ interface Lead {
   createdAt?: { seconds: number; nanoseconds: number };
 }
 
+interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt?: { seconds: number; nanoseconds: number };
+}
+
 type AdminTab =
   | 'accueil'
   | 'profil'
@@ -58,7 +69,8 @@ type AdminTab =
   | 'competences'
   | 'formations'
   | 'avis'
-  | 'livreblanc';
+  | 'livreblanc'
+  | 'messages';
 
 const AUTH_SESSION_KEY = 'awa_admin_session_v1';
 
@@ -66,6 +78,7 @@ const TAB_TO_SECTION: Record<AdminTab, PortfolioSectionKey> = {
   accueil: 'general',
   profil: 'general',
   livreblanc: 'general',
+  messages: 'general',
   projets: 'projects',
   experiences: 'experiences',
   competences: 'skills',
@@ -86,6 +99,7 @@ const NAV_TABS: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
     label: 'Livre Blanc & Contacts',
     icon: <BookOpen className="w-4 h-4" />,
   },
+  { id: 'messages', label: 'Messages reçus', icon: <Inbox className="w-4 h-4" /> },
 ];
 
 export default function Admin() {
@@ -108,10 +122,12 @@ export default function Admin() {
   const [draft, setDraft] = useState<PortfolioContent>(content);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Leads state (Livre Blanc downloads)
+  // Leads state (Livre Blanc downloads) & Contact Messages
   const [leads, setLeads] = useState<Lead[]>([]);
   const [isLoadingLeads, setIsLoadingLeads] = useState(false);
   const [leadsError, setLeadsError] = useState('');
+  const [messages, setMessages] = useState<ContactMessage[]>([]);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
 
   const importInputRef = useRef<HTMLInputElement>(null);
 
@@ -169,6 +185,25 @@ export default function Admin() {
     };
 
     fetchLeads();
+
+    const fetchMessages = async () => {
+      setIsLoadingMessages(true);
+      try {
+        const q = query(collection(db!, 'messages'), orderBy('createdAt', 'desc'));
+        const snapshot = await getDocs(q);
+        const data: ContactMessage[] = [];
+        snapshot.forEach((docSnap) => {
+          data.push({ id: docSnap.id, ...docSnap.data() } as ContactMessage);
+        });
+        setMessages(data);
+      } catch (err) {
+        console.warn('Chargement messages ignoré :', err);
+      } finally {
+        setIsLoadingMessages(false);
+      }
+    };
+
+    fetchMessages();
   }, [isAuthenticated]);
 
   const currentSectionKey = TAB_TO_SECTION[activeTab];
@@ -572,6 +607,17 @@ export default function Admin() {
                         {leads.length}
                       </span>
                     )}
+                    {tab.id === 'messages' && messages.length > 0 && (
+                      <span
+                        className={`ml-auto px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          isActive
+                            ? 'bg-brand-terracotta text-brand-cream'
+                            : 'bg-brand-terracotta-soft text-brand-terracotta-dark'
+                        }`}
+                      >
+                        {messages.length}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -590,14 +636,16 @@ export default function Admin() {
                   Modifiez vos contenus librement puis cliquez sur « Publier les modifications ».
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleResetSection}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand-paper border border-brand-border hover:border-brand-terracotta text-brand-stone hover:text-brand-terracotta text-xs font-medium transition-colors"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Réinitialiser cette section</span>
-              </button>
+              {activeTab !== 'messages' && (
+                <button
+                  type="button"
+                  onClick={handleResetSection}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand-paper border border-brand-border hover:border-brand-terracotta text-brand-stone hover:text-brand-terracotta text-xs font-medium transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Réinitialiser cette section</span>
+                </button>
+              )}
             </div>
 
             {/* ── TAB 1: ACCUEIL & CONTACT ────────────────────────────────── */}
@@ -1265,6 +1313,87 @@ export default function Admin() {
                       </table>
                     )}
                   </div>
+                </div>
+              </div>
+            )}
+            {/* ── TAB 9: MESSAGES REÇUS ───────────────────────────────────── */}
+            {activeTab === 'messages' && (
+              <div className="space-y-4">
+                <div className="ada-warm-card overflow-hidden">
+                  <div className="px-6 py-4 border-b border-brand-border bg-brand-sand/60">
+                    <h2 className="font-heading text-lg font-semibold text-brand-ink">
+                      Messages du formulaire de contact ({messages.length})
+                    </h2>
+                    <p className="text-xs text-brand-muted">
+                      Envoyés directement sur votre e-mail via Web3Forms et archivés ici dès que Firebase est actif.
+                    </p>
+                  </div>
+
+                  {isLoadingMessages ? (
+                    <div className="py-14 flex flex-col items-center justify-center text-brand-muted">
+                      <Loader2 className="w-6 h-6 animate-spin mb-2 text-brand-terracotta" />
+                      <p className="text-xs">Chargement des messages...</p>
+                    </div>
+                  ) : !isFirebaseConfigured ? (
+                    <div className="py-12 px-6 text-center text-brand-muted text-sm">
+                      Vos messages archivés apparaissent ici automatiquement sur votre site en ligne connecté à Firebase.
+                    </div>
+                  ) : messages.length === 0 ? (
+                    <div className="py-12 px-6 text-center text-brand-muted text-sm">
+                      Aucun message archivé pour le moment. Les messages envoyés arrivent également directement dans votre boîte mail.
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-brand-border">
+                      {messages.map((msg) => {
+                        const date = msg.createdAt
+                          ? new Date(msg.createdAt.seconds * 1000)
+                          : new Date();
+                        return (
+                          <div key={msg.id} className="p-5 sm:p-6 space-y-3">
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <p className="font-heading text-base font-semibold text-brand-ink">
+                                    {msg.name}
+                                  </p>
+                                  <span className="px-2.5 py-0.5 rounded-full bg-brand-terracotta-soft text-brand-terracotta-dark text-[11px] font-medium">
+                                    {msg.subject}
+                                  </span>
+                                </div>
+                                <a
+                                  href={`mailto:${msg.email}`}
+                                  className="text-xs text-brand-terracotta hover:underline underline-offset-4"
+                                >
+                                  {msg.email}
+                                </a>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <span className="text-xs text-brand-muted">
+                                  {date.toLocaleDateString('fr-FR', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}
+                                </span>
+                                <a
+                                  href={`mailto:${msg.email}?subject=${encodeURIComponent(`Re: ${msg.subject}`)}`}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-ink hover:bg-brand-terracotta text-brand-cream text-xs font-medium transition-colors no-underline"
+                                >
+                                  <Mail className="w-3.5 h-3.5" />
+                                  <span>Répondre</span>
+                                </a>
+                              </div>
+                            </div>
+                            <p className="text-sm text-brand-stone leading-relaxed whitespace-pre-line bg-brand-cream p-4 rounded-[8px] border border-brand-border">
+                              {msg.message}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
