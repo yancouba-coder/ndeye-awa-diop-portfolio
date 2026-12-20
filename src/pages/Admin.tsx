@@ -117,6 +117,23 @@ export default function Admin() {
 
   const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || 'admin123';
 
+  // Ensure /admin is never indexed by search engines
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = 'Espace Édition — Awa Diop';
+    const metaRobots = document.querySelector('meta[name="robots"]');
+    const prevRobots = metaRobots?.getAttribute('content') || '';
+    if (metaRobots) {
+      metaRobots.setAttribute('content', 'noindex, nofollow');
+    }
+    return () => {
+      document.title = prevTitle;
+      if (metaRobots && prevRobots) {
+        metaRobots.setAttribute('content', prevRobots);
+      }
+    };
+  }, []);
+
   // Keep draft synced when remote content finishes loading (if untouched)
   useEffect(() => {
     setDraft(content);
