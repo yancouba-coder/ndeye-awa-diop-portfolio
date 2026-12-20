@@ -74,54 +74,54 @@ const Contact = () => {
   };
 
   return (
-    <section className="pt-12 pb-8 sm:pt-16 sm:pb-10 bg-brand-sand/65">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-8">
+    <section className="pt-10 pb-8 sm:pt-16 sm:pb-10 bg-brand-sand/65">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 space-y-6 sm:space-y-8">
         {/* Clean Left-Aligned Single-Line Header */}
         <div className="space-y-1.5">
           <div className="editorial-kicker">
             <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
             <span>{contact.kicker}</span>
           </div>
-          <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
+          <h2 className="font-heading text-2xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
             {contact.titlePrefix}{' '}
             <span className="text-brand-terracotta">{contact.titleHighlight}</span>
           </h2>
-          <p className="text-brand-stone text-sm sm:text-base">{contact.subtitle}</p>
+          <p className="text-brand-stone text-xs sm:text-base">{contact.subtitle}</p>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
+        <div className="grid lg:grid-cols-12 gap-5 sm:gap-8 items-start">
           {/* Contact Info */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-3 sm:space-y-4">
             {/* Availability card with 4px left Terracotta bar */}
             {contact.availabilityTitle && (
-              <div className="relative ada-warm-card p-6 pl-7 overflow-hidden">
+              <div className="relative ada-warm-card p-4 pl-5 sm:p-6 sm:pl-7 overflow-hidden">
                 <span
                   aria-hidden="true"
                   className="absolute left-0 top-0 bottom-0 w-1 bg-brand-terracotta"
                 />
-                <p className="font-heading text-lg font-semibold text-brand-ink">
+                <p className="font-heading text-base sm:text-lg font-semibold text-brand-ink">
                   {contact.availabilityTitle}
                 </p>
                 {contact.availabilitySubtitle && (
-                  <p className="text-brand-stone text-sm mt-1">
+                  <p className="text-brand-stone text-xs sm:text-sm mt-1">
                     {contact.availabilitySubtitle}
                   </p>
                 )}
               </div>
             )}
 
-            <div className="space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-1 gap-2.5 sm:gap-3">
               {contact.email && (
                 <a
                   href={`mailto:${contact.email}`}
-                  className="ada-warm-card ada-warm-card-hover p-4 flex items-center gap-4 group no-underline"
+                  className="col-span-2 sm:col-span-1 ada-warm-card ada-warm-card-hover p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4 group no-underline"
                 >
-                  <div className="w-11 h-11 rounded-[8px] bg-brand-terracotta-soft flex items-center justify-center text-brand-terracotta group-hover:bg-brand-terracotta group-hover:text-brand-cream transition-colors shrink-0">
-                    <Mail className="w-5 h-5" />
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-[8px] bg-brand-terracotta-soft flex items-center justify-center text-brand-terracotta group-hover:bg-brand-terracotta group-hover:text-brand-cream transition-colors shrink-0">
+                    <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <div>
-                    <p className="text-xs text-brand-muted">Email</p>
-                    <p className="text-brand-ink font-medium text-sm sm:text-base">
+                  <div className="min-w-0">
+                    <p className="text-[11px] sm:text-xs text-brand-muted">Email</p>
+                    <p className="text-brand-ink font-medium text-xs sm:text-base truncate">
                       {contact.email}
                     </p>
                   </div>
@@ -131,14 +131,14 @@ const Contact = () => {
               {contact.phone && (
                 <a
                   href={`tel:${contact.phoneHref || contact.phone.replace(/\s+/g, '')}`}
-                  className="ada-warm-card ada-warm-card-hover p-4 flex items-center gap-4 group no-underline"
+                  className="ada-warm-card ada-warm-card-hover p-3 sm:p-4 flex items-center gap-2.5 sm:gap-4 group no-underline"
                 >
-                  <div className="w-11 h-11 rounded-[8px] bg-brand-terracotta-soft flex items-center justify-center text-brand-terracotta group-hover:bg-brand-terracotta group-hover:text-brand-cream transition-colors shrink-0">
-                    <Phone className="w-5 h-5" />
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-[8px] bg-brand-terracotta-soft flex items-center justify-center text-brand-terracotta group-hover:bg-brand-terracotta group-hover:text-brand-cream transition-colors shrink-0">
+                    <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <div>
-                    <p className="text-xs text-brand-muted">Téléphone</p>
-                    <p className="text-brand-ink font-medium text-sm sm:text-base">
+                  <div className="min-w-0">
+                    <p className="text-[11px] sm:text-xs text-brand-muted">Téléphone</p>
+                    <p className="text-brand-ink font-medium text-xs sm:text-base truncate">
                       {contact.phone}
                     </p>
                   </div>
@@ -150,14 +150,14 @@ const Contact = () => {
                   href={contact.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ada-warm-card ada-warm-card-hover p-4 flex items-center gap-4 group no-underline"
+                  className="ada-warm-card ada-warm-card-hover p-3 sm:p-4 flex items-center gap-2.5 sm:gap-4 group no-underline"
                 >
-                  <div className="w-11 h-11 rounded-[8px] bg-brand-terracotta-soft flex items-center justify-center text-brand-terracotta group-hover:bg-brand-terracotta group-hover:text-brand-cream transition-colors shrink-0">
-                    <Linkedin className="w-5 h-5" />
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-[8px] bg-brand-terracotta-soft flex items-center justify-center text-brand-terracotta group-hover:bg-brand-terracotta group-hover:text-brand-cream transition-colors shrink-0">
+                    <Linkedin className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <div>
-                    <p className="text-xs text-brand-muted">LinkedIn</p>
-                    <p className="text-brand-ink font-medium text-sm sm:text-base">
+                  <div className="min-w-0">
+                    <p className="text-[11px] sm:text-xs text-brand-muted">LinkedIn</p>
+                    <p className="text-brand-ink font-medium text-xs sm:text-base truncate">
                       {contact.linkedinLabel || 'LinkedIn'}
                     </p>
                   </div>

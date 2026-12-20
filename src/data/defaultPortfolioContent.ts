@@ -1,5 +1,6 @@
 // Bundled default assets (resolved via stable "default:*" keys so Vite hash changes never break Firestore data)
 import profileImage from '../assets/images/profile-photo.jpeg';
+import awaTrophyImage from '../assets/images/awa-trophy.jpg';
 import livreBlancCover from '../assets/images/livre-blanc-photo.jpeg';
 
 import mMutuelleImg from '../assets/images/projects/m_comme_mutuelle.jpg';
@@ -27,6 +28,7 @@ import soawaShooting2Img from '../assets/images/projects/soawa/soawa-shooting-2.
 
 export const DEFAULT_ASSETS: Record<string, string> = {
   'default:profile': profileImage,
+  'default:awa-trophy': awaTrophyImage,
   'default:livre-blanc-cover': livreBlancCover,
   'default:m-comme-mutuelle': mMutuelleImg,
   'default:oparebrise-33': oparebriseImg,
@@ -95,6 +97,8 @@ export interface GeneralContent {
     title: string;
     leadParagraph: string;
     expandedParagraph: string;
+    awardImage: string;
+    awardCaption: string;
   };
   livreBlanc: {
     kicker: string;
@@ -320,11 +324,13 @@ export const defaultPortfolioContent: PortfolioContent = {
           barColor: '#7A2E3A',
         },
       ],
-      title: 'Construire des projets cohérents et porteurs de sens.',
+      title: 'La communication sous toutes ses formes.',
       leadParagraph:
         'J’aborde chaque projet dans sa globalité. Comprendre les enjeux, définir une stratégie, développer des opportunités, imaginer une expérience et coordonner sa mise en œuvre sont autant d’étapes que j’aime relier pour construire des projets cohérents et porteurs de sens.',
       expandedParagraph:
         'À la croisée de la communication, du marketing, du développement commercial, du digital et de l’événementiel, j’évolue avec une approche transversale qui allie vision stratégique et sens de l’opérationnel. Qu’il s’agisse de valoriser une marque, développer un portefeuille, organiser ou coordonner un événement, j’aime fédérer les idées, créer du lien et transformer les ambitions en réalisations concrètes.',
+      awardImage: 'default:awa-trophy',
+      awardCaption: "Lauréate · Concours national Com'For Change 2026 (ESP)",
     },
     livreBlanc: {
       kicker: 'Ressource gratuite',

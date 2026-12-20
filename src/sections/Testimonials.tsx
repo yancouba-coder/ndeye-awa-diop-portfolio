@@ -76,38 +76,38 @@ const Testimonials = () => {
   return (
     <section
       id="testimonials"
-      className="py-12 sm:py-16 bg-brand-cream border-b border-brand-border overflow-hidden"
+      className="py-10 sm:py-16 bg-brand-cream border-b border-brand-border overflow-hidden"
     >
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-7">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 space-y-5 sm:space-y-7">
         {/* Left-Aligned Header + Right-Aligned Carousel Controls on SAME row */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex items-end justify-between gap-3">
           <div className="space-y-1.5">
             <div className="editorial-kicker">
               <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
               <span>Témoignages</span>
             </div>
-            <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
+            <h2 className="font-heading text-2xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
               Ils m’ont fait <span className="text-brand-terracotta">confiance</span>
             </h2>
-            <p className="text-brand-stone text-sm sm:text-base max-w-2xl">
+            <p className="text-brand-stone text-xs sm:text-base max-w-2xl">
               {subtitle}
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => scroll('left')}
-              className="w-10 h-10 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta flex items-center justify-center transition-colors"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta flex items-center justify-center transition-colors"
               aria-label="Avis précédent"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <button
               onClick={() => scroll('right')}
-              className="w-10 h-10 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta flex items-center justify-center transition-colors"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta flex items-center justify-center transition-colors"
               aria-label="Avis suivant"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
         </div>

@@ -89,28 +89,29 @@ function App({ scrollToLivreBlanc = false }: AppProps) {
       {/* Ada Top Announcement Bar — Deep Espresso (#191614) + Terracotta Pill */}
       {general.showAnnouncementBar && (
         <div className="w-full bg-brand-ink text-brand-cream">
-          <div className="max-w-[1200px] mx-auto px-5 sm:px-8 min-h-[42px] py-2 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs sm:text-[13px] text-brand-cream/85 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-brand-terracotta shrink-0" />
-              <span>{general.announcementText}</span>
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-8 min-h-[40px] py-1.5 sm:py-2 flex items-center justify-between gap-2.5">
+            <p className="text-[11px] sm:text-[13px] text-brand-cream/85 flex items-center gap-1.5 sm:gap-2 truncate">
+              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-brand-terracotta shrink-0" />
+              <span className="truncate">{general.announcementText}</span>
             </p>
             {activeCvSrc && (
               <button
                 type="button"
                 onClick={() => openOrDownloadPdf(activeCvSrc, activeCvName)}
-                className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-brand-terracotta hover:bg-brand-terracotta-dark text-brand-cream text-xs font-medium border border-white/15 transition-colors shrink-0"
+                className="inline-flex items-center gap-1 px-3 sm:px-4 py-1 rounded-full bg-brand-terracotta hover:bg-brand-terracotta-dark text-brand-cream text-[11px] sm:text-xs font-medium border border-white/15 transition-colors shrink-0"
               >
-                <span>{general.cvLabel}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span className="sm:hidden">CV</span>
+                <span className="hidden sm:inline">{general.cvLabel}</span>
+                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               </button>
             )}
           </div>
         </div>
       )}
 
-      {/* Ada Floating Rounded-Pill Sticky Navigation Bar (matches Refero screenshots) */}
-      <div className="sticky top-3 z-[100] px-4 sm:px-6 pointer-events-none">
-        <header className="pointer-events-auto max-w-[1200px] mx-auto rounded-full bg-brand-paper/95 backdrop-blur-md border border-brand-ink/12 shadow-editorial px-4 sm:px-5 py-2">
+      {/* Ada Floating Rounded-Pill Sticky Navigation Bar */}
+      <div className="sticky top-2.5 sm:top-3 z-[100] px-3 sm:px-6 pointer-events-none">
+        <header className="pointer-events-auto max-w-[1200px] mx-auto rounded-full bg-brand-paper/95 backdrop-blur-md border border-brand-ink/12 shadow-editorial px-3.5 sm:px-5 py-1.5 sm:py-2">
           <div className="flex items-center justify-between gap-4">
             {/* Wordmark */}
             <a

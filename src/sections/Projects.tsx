@@ -38,8 +38,10 @@ const DeviceShowcase = ({
 
   return (
     <div
-      className={`relative rounded-[12px] overflow-hidden border border-brand-ink/10 ${
-        compact ? 'px-4 pt-9 pb-5' : 'px-5 sm:px-8 pt-11 pb-7 sm:pb-9'
+      className={`relative rounded-[10px] sm:rounded-[12px] overflow-hidden border border-brand-ink/10 ${
+        compact
+          ? 'px-2.5 pt-7 pb-3.5 sm:px-4 sm:pt-9 sm:pb-5'
+          : 'px-4 sm:px-8 pt-10 sm:pt-11 pb-6 sm:pb-9'
       }`}
       style={{
         background:
@@ -57,9 +59,15 @@ const DeviceShowcase = ({
 
       {/* Floating URL / Label chip */}
       {url && (
-        <div className="absolute top-3 left-3.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-paper/90 backdrop-blur-sm border border-brand-ink/10 text-[11px] font-medium text-brand-ink">
-          <Lock className="w-2.5 h-2.5 text-brand-terracotta" />
-          <span>{url}</span>
+        <div
+          className={`absolute z-10 inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-brand-paper/90 backdrop-blur-sm border border-brand-ink/10 font-medium text-brand-ink ${
+            compact
+              ? 'top-2 left-2 px-2 py-0.5 text-[9px] sm:top-3 sm:left-3.5 sm:px-2.5 sm:py-1 sm:text-[11px]'
+              : 'top-3 left-3.5 px-2.5 py-1 text-[11px]'
+          }`}
+        >
+          <Lock className="w-2.5 h-2.5 text-brand-terracotta shrink-0" />
+          <span className="truncate max-w-[110px] sm:max-w-none">{url}</span>
         </div>
       )}
 
@@ -169,35 +177,35 @@ const Projects = () => {
     selectedProject?.mediaGallery?.[0];
 
   return (
-    <section className="py-12 sm:py-16 bg-brand-sand/55 border-b border-brand-border">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-14">
+    <section className="py-10 sm:py-16 bg-brand-sand/55 border-b border-brand-border">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 space-y-10 sm:space-y-14">
         {/* ═══════════════════════════════════════════════════════════════════ */}
-        {/* 1. PROJETS D'ENTREPRISES (EN PREMIER) — ADA FULL-BLEED PHOTO CARDS  */}
+        {/* 1. PROJETS D'ENTREPRISES (EN PREMIER) — 2-PER-ROW ON MOBILE         */}
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {enterpriseProjects.length > 0 && (
-          <div className="space-y-7">
+          <div className="space-y-5 sm:space-y-7">
             <div className="space-y-1.5">
               <div className="editorial-kicker">
                 <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
                 <span>{enterpriseHeader.kicker}</span>
               </div>
-              <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
+              <h2 className="font-heading text-2xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
                 {enterpriseHeader.titlePrefix}{' '}
                 <span className="text-brand-terracotta">
                   {enterpriseHeader.titleHighlight}
                 </span>
               </h2>
-              <p className="text-sm sm:text-base text-brand-stone">
+              <p className="text-xs sm:text-base text-brand-stone">
                 {enterpriseHeader.subtitle}
               </p>
             </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
               {enterpriseProjects.map((project) => (
                 <article
                   key={project.id}
                   onClick={() => openProject(project)}
-                  className="group relative cursor-pointer rounded-[12px] overflow-hidden border border-brand-ink/12 aspect-[3/4] bg-brand-espresso"
+                  className="group relative cursor-pointer rounded-[12px] overflow-hidden border border-brand-ink/12 aspect-[3/4.1] sm:aspect-[3/4] bg-brand-espresso"
                 >
                   <img
                     src={resolveAssetSrc(project.image)}
@@ -210,31 +218,31 @@ const Projects = () => {
                     className="absolute inset-0"
                     style={{
                       background:
-                        'linear-gradient(180deg, rgba(25, 22, 20, 0.05) 0%, rgba(25, 22, 20, 0.25) 45%, rgba(25, 22, 20, 0.88) 100%)',
+                        'linear-gradient(180deg, rgba(25, 22, 20, 0.05) 0%, rgba(25, 22, 20, 0.28) 45%, rgba(25, 22, 20, 0.9) 100%)',
                     }}
                   />
 
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1 rounded-full bg-brand-cream/95 text-brand-ink text-[11px] font-medium">
+                  <div className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 right-2.5">
+                    <span className="inline-block max-w-full truncate px-2 py-0.5 sm:px-3 sm:py-1 rounded-full bg-brand-cream/95 text-brand-ink text-[9px] sm:text-[11px] font-medium">
                       {project.category}
                     </span>
                   </div>
 
-                  <div className="absolute inset-x-0 bottom-0 p-5 flex flex-col justify-end gap-3">
-                    <div className="space-y-1.5 pr-10">
-                      <h3 className="font-heading text-xl font-semibold text-brand-cream leading-tight">
+                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5 flex flex-col justify-end gap-2">
+                    <div className="space-y-1 pr-7 sm:pr-10">
+                      <h3 className="font-heading text-sm sm:text-xl font-semibold text-brand-cream leading-tight">
                         {project.title}
                       </h3>
-                      <p className="text-xs sm:text-[13px] leading-relaxed text-brand-cream/85">
+                      <p className="text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed text-brand-cream/85 line-clamp-2 sm:line-clamp-none">
                         {project.description}
                       </p>
                     </div>
 
                     <span
-                      className="absolute bottom-4 right-4 w-10 h-10 rounded-full bg-brand-ink text-brand-cream border border-brand-cream/20 group-hover:bg-brand-terracotta flex items-center justify-center transition-colors"
+                      className="absolute bottom-2.5 right-2.5 sm:bottom-4 sm:right-4 w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-brand-ink text-brand-cream border border-brand-cream/20 group-hover:bg-brand-terracotta flex items-center justify-center transition-colors"
                       aria-hidden="true"
                     >
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </span>
                   </div>
                 </article>
@@ -247,19 +255,19 @@ const Projects = () => {
         {/* 2. SITES WEB & UNIVERS DE MARQUE — LAPTOP + PHONE CREATIVE SHOWCASE */}
         {/* ═══════════════════════════════════════════════════════════════════ */}
         {webProjects.length > 0 && (
-          <div className="space-y-7 pt-10 border-t border-brand-border">
+          <div className="space-y-5 sm:space-y-7 pt-8 sm:pt-10 border-t border-brand-border">
             <div className="space-y-1.5">
               <div className="editorial-kicker">
                 <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
                 <span>{webHeader.kicker}</span>
               </div>
-              <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
+              <h2 className="font-heading text-2xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
                 {webHeader.titlePrefix}{' '}
                 <span className="text-brand-terracotta">
                   {webHeader.titleHighlight}
                 </span>
               </h2>
-              <p className="text-sm sm:text-base text-brand-stone">
+              <p className="text-xs sm:text-base text-brand-stone">
                 {webHeader.subtitle}
               </p>
             </div>
@@ -278,10 +286,10 @@ const Projects = () => {
               return (
                 <article
                   key={project.id}
-                  className="group ada-warm-card p-5 sm:p-7"
+                  className="group ada-warm-card p-4 sm:p-7"
                 >
-                  <div className="grid lg:grid-cols-12 gap-7 items-center">
-                    <div className="lg:col-span-6 space-y-3">
+                  <div className="grid lg:grid-cols-12 gap-5 lg:gap-7 items-center">
+                    <div className="lg:col-span-6 space-y-2.5 sm:space-y-3">
                       <div
                         className="cursor-pointer"
                         onClick={() => openProject(project, 'site')}
@@ -297,7 +305,7 @@ const Projects = () => {
                       </div>
 
                       {stripItems.length > 0 && (
-                        <div className="grid grid-cols-4 gap-2.5">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
                           {stripItems.map((item) => (
                             <button
                               key={item.id}
@@ -317,7 +325,7 @@ const Projects = () => {
                                     'linear-gradient(transparent 35%, rgba(25, 22, 20, 0.78) 100%)',
                                 }}
                               >
-                                <span className="text-[10px] sm:text-[11px] font-medium text-brand-cream leading-tight">
+                                <span className="text-[11px] font-medium text-brand-cream leading-tight">
                                   {item.label}
                                 </span>
                               </div>
@@ -327,8 +335,8 @@ const Projects = () => {
                       )}
                     </div>
 
-                    <div className="lg:col-span-6 space-y-4">
-                      <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="lg:col-span-6 space-y-3.5 sm:space-y-4">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="px-3 py-1 rounded-full bg-brand-terracotta-soft text-brand-terracotta-dark text-xs font-medium">
                           {project.category}
                         </span>
@@ -339,31 +347,31 @@ const Projects = () => {
                         )}
                       </div>
 
-                      <h3 className="font-heading text-2xl sm:text-3xl font-semibold text-brand-ink leading-snug">
+                      <h3 className="font-heading text-xl sm:text-3xl font-semibold text-brand-ink leading-snug">
                         {project.title}
                       </h3>
 
-                      <p className="text-sm sm:text-base text-brand-stone leading-relaxed">
+                      <p className="text-xs sm:text-base text-brand-stone leading-relaxed">
                         {project.description}
                       </p>
 
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-1.5 sm:gap-2">
                         {project.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="px-3 py-1 rounded-full bg-brand-sand text-brand-ink text-xs font-medium"
+                            className="px-2.5 sm:px-3 py-1 rounded-full bg-brand-sand text-brand-ink text-[11px] sm:text-xs font-medium"
                           >
                             {tag}
                           </span>
                         ))}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3 pt-2">
+                      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 sm:pt-2">
                         <button
                           onClick={() =>
                             openProject(project, stripItems[0]?.id || 'site')
                           }
-                          className="btn-ada-soft group/btn"
+                          className="btn-ada-soft text-xs sm:text-sm group/btn"
                         >
                           <span>Voir les créations &amp; vidéo</span>
                           <span className="w-7 h-7 rounded-full bg-brand-ink text-brand-cream flex items-center justify-center transition-transform group-hover/btn:translate-x-0.5">
@@ -376,7 +384,7 @@ const Projects = () => {
                             href={project.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn-outline py-2.5 px-5 text-xs sm:text-sm no-underline"
+                            className="btn-outline py-2 sm:py-2.5 px-4 sm:px-5 text-xs sm:text-sm no-underline"
                           >
                             <span>Visiter {project.displayUrl || 'le site'}</span>
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -389,78 +397,86 @@ const Projects = () => {
               );
             })}
 
-            {/* Bottom 3-Column Grid */}
+            {/* Bottom Grid — 2-per-row on mobile (balanced full-width last item if odd), 3-col on desktop */}
             {gridWebProjects.length > 0 && (
-              <div className="grid md:grid-cols-3 gap-6">
-                {gridWebProjects.map((project) => (
-                  <article
-                    key={project.id}
-                    className="group ada-warm-card ada-warm-card-hover p-4 flex flex-col justify-between gap-4"
-                  >
-                    <div className="space-y-4">
-                      <div
-                        className="cursor-pointer"
-                        onClick={() => openProject(project)}
-                      >
-                        <DeviceShowcase
-                          url={project.displayUrl || project.title}
-                          desktopImg={project.image}
-                          mobileImg={project.mobileImage}
-                          alt={project.title}
-                          stageBg={project.stageBg}
-                          compact
-                          isDualScreen={project.isDualScreen}
-                        />
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-brand-terracotta-soft text-brand-terracotta-dark text-[11px] font-medium">
-                          {project.cardBadgeLabel || project.category}
-                        </span>
-                        {project.cardMetaLabel && (
-                          <span className="text-[11px] text-brand-muted">
-                            {project.cardMetaLabel}
-                          </span>
-                        )}
-                      </div>
-                      <div className="space-y-1.5">
-                        <h4 className="font-heading text-lg font-semibold text-brand-ink group-hover:text-brand-terracotta transition-colors">
-                          {project.title}
-                        </h4>
-                        <p className="text-xs sm:text-sm text-brand-stone leading-relaxed">
-                          {project.description}
-                        </p>
-                      </div>
-                    </div>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+                {gridWebProjects.map((project, idx) => {
+                  const isOddLastOnMobile =
+                    gridWebProjects.length % 2 === 1 &&
+                    idx === gridWebProjects.length - 1;
 
-                    <div className="pt-3 border-t border-brand-border flex items-center justify-between gap-2">
-                      {project.url ? (
-                        <a
-                          href={project.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-terracotta hover:underline underline-offset-4 no-underline"
+                  return (
+                    <article
+                      key={project.id}
+                      className={`group ada-warm-card ada-warm-card-hover p-3 sm:p-4 flex flex-col justify-between gap-3 sm:gap-4 ${
+                        isOddLastOnMobile ? 'col-span-2 md:col-span-1' : ''
+                      }`}
+                    >
+                      <div className="space-y-2.5 sm:space-y-4">
+                        <div
+                          className="cursor-pointer"
+                          onClick={() => openProject(project)}
                         >
-                          <span>Visiter le site</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      ) : (
+                          <DeviceShowcase
+                            url={project.displayUrl || project.title}
+                            desktopImg={project.image}
+                            mobileImg={project.mobileImage}
+                            alt={project.title}
+                            stageBg={project.stageBg}
+                            compact
+                            isDualScreen={project.isDualScreen}
+                          />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                          <span className="px-2 sm:px-2.5 py-0.5 rounded-full bg-brand-terracotta-soft text-brand-terracotta-dark text-[10px] sm:text-[11px] font-medium">
+                            {project.cardBadgeLabel || project.category}
+                          </span>
+                          {project.cardMetaLabel && (
+                            <span className="hidden sm:inline text-[11px] text-brand-muted">
+                              {project.cardMetaLabel}
+                            </span>
+                          )}
+                        </div>
+                        <div className="space-y-1">
+                          <h4 className="font-heading text-sm sm:text-lg font-semibold text-brand-ink leading-snug group-hover:text-brand-terracotta transition-colors">
+                            {project.title}
+                          </h4>
+                          <p className="text-[11px] sm:text-sm text-brand-stone leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
+                            {project.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="pt-2.5 sm:pt-3 border-t border-brand-border flex items-center justify-between gap-2">
+                        {project.url ? (
+                          <a
+                            href={project.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-brand-terracotta hover:underline underline-offset-4 no-underline"
+                          >
+                            <span>Visiter</span>
+                            <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                          </a>
+                        ) : (
+                          <button
+                            onClick={() => openProject(project)}
+                            className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-brand-terracotta hover:underline underline-offset-4"
+                          >
+                            <span>Voir le projet</span>
+                          </button>
+                        )}
                         <button
                           onClick={() => openProject(project)}
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-terracotta hover:underline underline-offset-4"
+                          className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta flex items-center justify-center transition-colors shrink-0"
+                          aria-label={`Voir ${project.title}`}
                         >
-                          <span>Voir le projet complet</span>
+                          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </button>
-                      )}
-                      <button
-                        onClick={() => openProject(project)}
-                        className="w-9 h-9 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta flex items-center justify-center transition-colors"
-                        aria-label={`Voir ${project.title}`}
-                      >
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </div>

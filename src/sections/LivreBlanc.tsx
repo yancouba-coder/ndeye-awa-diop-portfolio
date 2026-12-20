@@ -293,45 +293,30 @@ const LivreBlanc = ({ onOpenModal }: LivreBlancProps) => {
   const coverSrc = resolveAssetSrc(lb.coverImage);
 
   return (
-    <section id="livreblanc" className="py-12 sm:py-16 bg-brand-espresso text-brand-cream">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-8">
-        {/* Clean Left-Aligned Single-Line Header */}
+    <section id="livreblanc" className="py-10 sm:py-16 bg-brand-espresso text-brand-cream">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 space-y-6 sm:space-y-8">
+        {/* Clean Left-Aligned Header */}
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#E89B7E]">
             <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
             <span>{lb.kicker}</span>
           </div>
-          <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-cream leading-tight">
+          <h2 className="font-heading text-2xl sm:text-[40px] font-semibold text-brand-cream leading-tight">
             {lb.titlePrefix}{' '}
             <span className="text-[#E89B7E]">{lb.titleHighlight}</span>
           </h2>
-          <p className="text-sm sm:text-base text-brand-cream/75 max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-base text-brand-cream/75 max-w-3xl leading-relaxed">
             {lb.intro}
           </p>
         </div>
 
-        {/* 3-Part Ada Showcase Layout: Highlights Left · Cover Center · Action Card Right */}
-        <div className="grid lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left: 4 numbered pillars */}
-          <div className="lg:col-span-4 flex flex-col justify-between gap-3">
-            {lb.highlights.map((point, i) => (
-              <div
-                key={i}
-                className="flex-1 rounded-[8px] border border-brand-cream/12 bg-white/[0.04] p-4 flex items-start gap-3"
-              >
-                <span className="font-heading font-semibold text-sm text-[#E89B7E] shrink-0 mt-0.5">
-                  0{i + 1}
-                </span>
-                <p className="text-sm text-brand-cream/85 leading-relaxed">{point}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Center: Book cover photography */}
-          <div className="lg:col-span-5">
+        {/* Mobile: Book Cover FIRST -> 2x2 Highlights -> Cream CTA | Desktop: Highlights Left · Cover Center · CTA Right */}
+        <div className="grid lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+          {/* Book cover photography — FIRST on mobile, center on desktop */}
+          <div className="order-1 lg:order-2 lg:col-span-5">
             <div
               onClick={onOpenModal}
-              className="group relative cursor-pointer h-full min-h-[300px] rounded-[8px] overflow-hidden border border-brand-cream/15"
+              className="group relative cursor-pointer h-full aspect-[4/3] lg:aspect-auto lg:min-h-[300px] rounded-[10px] sm:rounded-[8px] overflow-hidden border border-brand-cream/15"
             >
               {coverSrc && (
                 <img
@@ -341,25 +326,42 @@ const LivreBlanc = ({ onOpenModal }: LivreBlancProps) => {
                   loading="lazy"
                 />
               )}
-              <div className="absolute top-4 left-4">
-                <span className="px-3.5 py-1 rounded-full bg-brand-terracotta text-brand-cream text-[11px] font-semibold uppercase tracking-wider">
+              <div className="absolute top-3 left-3 sm:top-4 sm:left-4">
+                <span className="px-3 py-1 rounded-full bg-brand-terracotta text-brand-cream text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider">
                   Gratuit
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Right: Warm Cream Conversion Card */}
-          <div className="lg:col-span-3">
-            <div className="h-full rounded-[8px] bg-brand-cream text-brand-ink p-6 flex flex-col justify-between gap-6">
-              <div className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-terracotta">
+          {/* 4 numbered pillars — SECOND on mobile in crisp 2x2 grid, Left column on desktop */}
+          <div className="order-2 lg:order-1 lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-2.5 sm:gap-3">
+            {lb.highlights.map((point, i) => (
+              <div
+                key={i}
+                className="rounded-[8px] border border-brand-cream/12 bg-white/[0.04] p-3 sm:p-4 flex flex-col lg:flex-row items-start gap-1.5 sm:gap-3"
+              >
+                <span className="font-heading font-semibold text-xs sm:text-sm text-[#E89B7E] shrink-0 lg:mt-0.5">
+                  0{i + 1}
+                </span>
+                <p className="text-xs sm:text-sm text-brand-cream/85 leading-snug sm:leading-relaxed">
+                  {point}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Warm Cream Conversion Card — THIRD */}
+          <div className="order-3 lg:col-span-3">
+            <div className="h-full rounded-[10px] sm:rounded-[8px] bg-brand-cream text-brand-ink p-5 sm:p-6 flex flex-col justify-between gap-5 sm:gap-6">
+              <div className="space-y-2.5 sm:space-y-4">
+                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-brand-terracotta">
                   {lb.cardKicker}
                 </p>
-                <p className="font-heading text-4xl font-semibold text-brand-ink leading-none">
+                <p className="font-heading text-3xl sm:text-4xl font-semibold text-brand-ink leading-none">
                   {lb.cardMetric}
                 </p>
-                <p className="text-sm text-brand-stone leading-relaxed">
+                <p className="text-xs sm:text-sm text-brand-stone leading-relaxed">
                   {lb.cardDescription}
                 </p>
               </div>

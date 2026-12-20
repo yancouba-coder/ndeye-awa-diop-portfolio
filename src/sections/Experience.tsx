@@ -68,36 +68,36 @@ const Experience = () => {
   }, [selectedExp]);
 
   return (
-    <section className="py-12 sm:py-16 bg-brand-cream border-b border-brand-border overflow-hidden">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-7">
-        {/* Clean Aligned Header + Right-Aligned Circular Arrow Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1.5">
+    <section className="py-10 sm:py-16 bg-brand-cream border-b border-brand-border overflow-hidden">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 space-y-5 sm:space-y-7">
+        {/* Clean Aligned Header + Right-Aligned Circular Arrow Controls on same row even on mobile */}
+        <div className="flex items-end justify-between gap-3">
+          <div className="space-y-1">
             <div className="editorial-kicker">
               <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
               <span>Parcours</span>
             </div>
-            <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
+            <h2 className="font-heading text-2xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
               Expériences
             </h2>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => scroll('left')}
               disabled={!canScrollLeft}
-              className="w-10 h-10 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta disabled:opacity-35 disabled:hover:bg-brand-ink flex items-center justify-center transition-colors"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta disabled:opacity-35 disabled:hover:bg-brand-ink flex items-center justify-center transition-colors"
               aria-label="Expérience précédente"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <button
               onClick={() => scroll('right')}
               disabled={!canScrollRight}
-              className="w-10 h-10 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta disabled:opacity-35 disabled:hover:bg-brand-ink flex items-center justify-center transition-colors"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta disabled:opacity-35 disabled:hover:bg-brand-ink flex items-center justify-center transition-colors"
               aria-label="Expérience suivante"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
         </div>

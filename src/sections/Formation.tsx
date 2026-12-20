@@ -17,67 +17,74 @@ const Formation = () => {
   const [selectedEdu, setSelectedEdu] = useState<EducationItem | null>(null);
 
   return (
-    <section className="py-12 sm:py-16 bg-brand-cream border-b border-brand-border">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-8">
+    <section className="py-10 sm:py-16 bg-brand-cream border-b border-brand-border">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 space-y-6 sm:space-y-8">
         {/* Clean Single-Line Left-Aligned Header */}
         <div className="space-y-1.5">
           <div className="editorial-kicker">
             <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
             <span>Éducation</span>
           </div>
-          <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
+          <h2 className="font-heading text-2xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
             Formations &amp; <span className="text-brand-terracotta">diplômes</span>
           </h2>
-          <p className="text-brand-stone text-sm sm:text-base">{subtitle}</p>
+          <p className="text-brand-stone text-xs sm:text-base">{subtitle}</p>
         </div>
 
-        {/* Balanced Editorial Grid — 2x2 when 4 formations, 3-col otherwise */}
+        {/* 2-per-row Editorial Grid on Mobile · Balanced 2x2 (4) or 3-col on Desktop */}
         <div
-          className={`grid gap-6 ${
+          className={`grid grid-cols-2 gap-3 sm:gap-6 ${
             education.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-3'
           }`}
         >
-          {education.map((edu, index) => (
-            <article
-              key={edu.id}
-              className="group relative ada-warm-card ada-warm-card-hover p-6 flex flex-col justify-between"
-            >
-              <div>
-                <div
-                  className="h-1 w-14 rounded-full mb-5"
-                  style={{ backgroundColor: edu.accentColor }}
-                />
+          {education.map((edu, index) => {
+            const isOddLastOnMobile =
+              education.length % 2 === 1 && index === education.length - 1;
 
-                <div className="flex items-center justify-between text-xs text-brand-muted mb-2.5">
-                  <span className="inline-flex items-center gap-1.5">
-                    <GraduationCap className="w-4 h-4 text-brand-terracotta" />
-                    <span>0{index + 1}</span>
-                  </span>
-                  <span>{edu.period}</span>
+            return (
+              <article
+                key={edu.id}
+                className={`group relative ada-warm-card ada-warm-card-hover p-3.5 sm:p-6 flex flex-col justify-between ${
+                  isOddLastOnMobile ? 'col-span-2 md:col-span-1' : ''
+                }`}
+              >
+                <div>
+                  <div
+                    className="h-1 w-10 sm:w-14 rounded-full mb-3 sm:mb-5"
+                    style={{ backgroundColor: edu.accentColor }}
+                  />
+
+                  <div className="flex items-center justify-between text-[10px] sm:text-xs text-brand-muted mb-2">
+                    <span className="inline-flex items-center gap-1">
+                      <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-terracotta" />
+                      <span>0{index + 1}</span>
+                    </span>
+                    <span className="whitespace-nowrap">{edu.period}</span>
+                  </div>
+
+                  <h3 className="font-heading text-base sm:text-2xl font-semibold text-brand-ink mb-1 sm:mb-1.5 group-hover:text-brand-terracotta transition-colors leading-tight">
+                    {edu.school}
+                  </h3>
+                  <p className="text-brand-terracotta text-xs sm:text-sm font-medium mb-2 sm:mb-3 leading-snug">
+                    {edu.degree}
+                  </p>
+                  <p className="text-brand-stone text-[11px] sm:text-sm leading-relaxed mb-3.5 sm:mb-5 line-clamp-3 sm:line-clamp-none">
+                    {edu.story}
+                  </p>
                 </div>
 
-                <h3 className="font-heading text-xl sm:text-2xl font-semibold text-brand-ink mb-1.5 group-hover:text-brand-terracotta transition-colors">
-                  {edu.school}
-                </h3>
-                <p className="text-brand-terracotta text-sm font-medium mb-3 leading-snug">
-                  {edu.degree}
-                </p>
-                <p className="text-brand-stone text-sm leading-relaxed mb-5">
-                  {edu.story}
-                </p>
-              </div>
-
-              <button
-                onClick={() => setSelectedEdu(edu)}
-                className="pt-4 border-t border-brand-border inline-flex items-center justify-between text-sm font-medium text-brand-ink hover:text-brand-terracotta transition-colors w-full"
-              >
-                <span>Détails du cursus</span>
-                <span className="w-8 h-8 rounded-full bg-brand-ink text-brand-cream group-hover:bg-brand-terracotta flex items-center justify-center transition-colors">
-                  <ArrowRight className="w-4 h-4" />
-                </span>
-              </button>
-            </article>
-          ))}
+                <button
+                  onClick={() => setSelectedEdu(edu)}
+                  className="pt-3 sm:pt-4 border-t border-brand-border inline-flex items-center justify-between text-xs sm:text-sm font-medium text-brand-ink hover:text-brand-terracotta transition-colors w-full"
+                >
+                  <span>Détails</span>
+                  <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-brand-ink text-brand-cream group-hover:bg-brand-terracotta flex items-center justify-center transition-colors shrink-0">
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </span>
+                </button>
+              </article>
+            );
+          })}
         </div>
       </div>
 

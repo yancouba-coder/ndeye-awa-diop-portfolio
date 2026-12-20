@@ -958,7 +958,7 @@ export default function Admin() {
 
                 <div className="ada-warm-card p-5 sm:p-6 space-y-4">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-terracotta">
-                    Carte présentation (centrée)
+                    Carte présentation &amp; photo trophée
                   </p>
                   <div>
                     <label className="block text-xs font-medium text-brand-stone mb-1">
@@ -995,6 +995,26 @@ export default function Admin() {
                         updateProfile({ expandedParagraph: e.target.value })
                       }
                       className="ada-warm-input text-sm resize-y"
+                    />
+                  </div>
+                  <ImageField
+                    label="Photo à droite de la présentation"
+                    value={draft.general.profile.awardImage}
+                    defaultValue={defaultPortfolioContent.general.profile.awardImage}
+                    previewAspect="portrait"
+                    onChange={(src) => updateProfile({ awardImage: src })}
+                  />
+                  <div>
+                    <label className="block text-xs font-medium text-brand-stone mb-1">
+                      Légende discrète sur la photo
+                    </label>
+                    <input
+                      type="text"
+                      value={draft.general.profile.awardCaption}
+                      onChange={(e) =>
+                        updateProfile({ awardCaption: e.target.value })
+                      }
+                      className="ada-warm-input text-sm"
                     />
                   </div>
                 </div>
