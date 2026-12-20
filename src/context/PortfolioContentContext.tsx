@@ -21,7 +21,8 @@ import {
   type PortfolioSectionKey,
 } from '../data/defaultPortfolioContent';
 
-const LOCAL_STORAGE_KEY = 'awa_portfolio_cms_v1';
+const LOCAL_STORAGE_KEY = 'awa_portfolio_cms_v2';
+const LOCAL_STORAGE_CV_KEY = 'awa_portfolio_cms_cv_v2';
 const FIRESTORE_COLLECTION = 'portfolio_content';
 
 const SECTION_KEYS: PortfolioSectionKey[] = [
@@ -109,21 +110,47 @@ function mergeContent(
 }
 
 function readLocalOverrides(): Partial<PortfolioContent> {
+  const result: Partial<PortfolioContent> = {};
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!raw) return {};
-    return JSON.parse(raw) as Partial<PortfolioContent>;
+    if (raw) {
+      Object.assign(result, JSON.parse(raw) as Partial<PortfolioContent>);
+    }
   } catch {
-    return {};
+    // Ignore malformed cache
   }
+  try {
+    const rawCv = localStorage.getItem(LOCAL_STORAGE_CV_KEY);
+    if (rawCv) {
+      result.cvFile = JSON.parse(rawCv);
+    }
+  } catch {
+    // Ignore malformed CV cache
+  }
+  return result;
 }
 
-function writeLocalOverrides(overrides: Partial<PortfolioContent>) {
+function writeLocalOverrides(overrides: Partial<PortfolioContent>): boolean {
+  const { cvFile, ...rest } = overrides;
+  let ok = true;
   try {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(overrides));
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(rest));
   } catch (err) {
-    console.warn('[CMS] Impossible de mettre en cache localStorage :', err);
+    console.warn('[CMS] Stockage local saturé pour le contenu :', err);
+    ok = false;
   }
+
+  try {
+    if (cvFile) {
+      localStorage.setItem(LOCAL_STORAGE_CV_KEY, JSON.stringify(cvFile));
+    } else if (cvFile === null) {
+      localStorage.removeItem(LOCAL_STORAGE_CV_KEY);
+    }
+  } catch (err) {
+    console.warn('[CMS] Stockage local saturé pour le CV :', err);
+    ok = false;
+  }
+  return ok;
 }
 
 export interface SaveResult {
@@ -206,7 +233,7 @@ export function PortfolioContentProvider({ children }: { children: ReactNode }) 
   // Instant cross-tab sync (e.g. editing in /admin and previewing / in another tab)
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === LOCAL_STORAGE_KEY) {
+      if (e.key === LOCAL_STORAGE_KEY || e.key === LOCAL_STORAGE_CV_KEY) {
         setContent(mergeContent(readLocalOverrides()));
       }
     };
@@ -224,15 +251,16 @@ export function PortfolioContentProvider({ children }: { children: ReactNode }) 
         [key]: data,
       };
 
-      writeLocalOverrides(nextOverrides);
+      const localSaved = writeLocalOverrides(nextOverrides);
       setContent((prev) => mergeContent({ ...prev, [key]: data }));
 
       if (!db) {
         return {
-          ok: true,
+          ok: localSaved,
           mode: 'local',
-          warning:
-            'Enregistré en mode aperçu local (Firebase sera automatiquement utilisé sur le site en ligne).',
+          warning: localSaved
+            ? 'Enregistré en mode aperçu local (Firebase sera automatiquement utilisé sur le site en ligne).'
+            : 'Le stockage local du navigateur est plein : cliquez sur « Sauvegarde » pour conserver vos modifications.',
         };
       }
 
@@ -288,11 +316,17 @@ export function PortfolioContentProvider({ children }: { children: ReactNode }) 
   const importFullContent = useCallback(
     async (imported: Partial<PortfolioContent>): Promise<SaveResult> => {
       const merged = mergeContent(imported);
-      writeLocalOverrides(merged);
+      const localSaved = writeLocalOverrides(merged);
       setContent(merged);
 
       if (!db) {
-        return { ok: true, mode: 'local' };
+        return {
+          ok: localSaved,
+          mode: 'local',
+          warning: localSaved
+            ? undefined
+            : 'Le stockage local du navigateur est plein.',
+        };
       }
 
       try {

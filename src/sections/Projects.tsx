@@ -373,7 +373,11 @@ const Projects = () => {
                           }
                           className="btn-ada-soft text-xs sm:text-sm group/btn"
                         >
-                          <span>Voir les créations &amp; vidéo</span>
+                          <span>
+                            {project.mediaGallery?.some((m) => m.type === 'video')
+                              ? 'Voir les créations & vidéo'
+                              : 'Voir les créations'}
+                          </span>
                           <span className="w-7 h-7 rounded-full bg-brand-ink text-brand-cream flex items-center justify-center transition-transform group-hover/btn:translate-x-0.5">
                             <ArrowRight className="w-3.5 h-3.5" />
                           </span>
@@ -670,14 +674,16 @@ const Projects = () => {
                           />
                         )}
                       </div>
-                      <div className="px-5 py-3 bg-brand-paper border-t border-brand-border">
-                        <p className="text-xs sm:text-sm text-brand-stone">
-                          <span className="font-semibold text-brand-ink">
-                            {activeMedia.label} :
-                          </span>{' '}
-                          {activeMedia.caption}
-                        </p>
-                      </div>
+                      {activeMedia.caption && (
+                        <div className="px-5 py-3 bg-brand-paper border-t border-brand-border">
+                          <p className="text-xs sm:text-sm text-brand-stone">
+                            <span className="font-semibold text-brand-ink">
+                              {activeMedia.label} :
+                            </span>{' '}
+                            {activeMedia.caption}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

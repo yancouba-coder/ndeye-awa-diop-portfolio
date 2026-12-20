@@ -279,7 +279,7 @@ export interface PortfolioContent {
 
 export type PortfolioSectionKey = keyof PortfolioContent;
 
-// ─── Default Content (100% exact match with current portfolio) ──────────────
+// ─── Default Content (Synced with Awa's latest Admin edits) ─────────────────
 
 export const defaultPortfolioContent: PortfolioContent = {
   cvFile: null,
@@ -296,7 +296,7 @@ export const defaultPortfolioContent: PortfolioContent = {
       lastName: 'Diop',
       role: 'Chargée de communication et marketing digital',
       intro:
-        'J’aborde chaque projet dans sa globalité — stratégie de marque, brand content, digital et événementiel — pour transformer les ambitions en réalisations concrètes.',
+        "Hello ! Moi c'est Awa. Je suis diplômée d’un master en marketing et communication. Ce qui me plaît dans ce métier, c’est de pouvoir passer d’une idée à sa réalisation : réfléchir à une stratégie, créer du contenu, imaginer des campagnes et voir les projets prendre vie.",
       primaryCtaLabel: 'Voir mes projets',
       secondaryCtaLabel: 'Télécharger mon CV',
       profileImage: 'default:profile',
@@ -320,7 +320,7 @@ export const defaultPortfolioContent: PortfolioContent = {
         },
         {
           value: '3',
-          label: 'Langues maîtrisées au quotidien',
+          label: 'Langues',
           barColor: '#7A2E3A',
         },
       ],
@@ -328,7 +328,7 @@ export const defaultPortfolioContent: PortfolioContent = {
       leadParagraph:
         'J’aborde chaque projet dans sa globalité. Comprendre les enjeux, définir une stratégie, développer des opportunités, imaginer une expérience et coordonner sa mise en œuvre sont autant d’étapes que j’aime relier pour construire des projets cohérents et porteurs de sens.',
       expandedParagraph:
-        'À la croisée de la communication, du marketing, du développement commercial, du digital et de l’événementiel, j’évolue avec une approche transversale qui allie vision stratégique et sens de l’opérationnel. Qu’il s’agisse de valoriser une marque, développer un portefeuille, organiser ou coordonner un événement, j’aime fédérer les idées, créer du lien et transformer les ambitions en réalisations concrètes.',
+        'J’évolue avec une approche transversale qui allie vision stratégique et sens de l’opérationnel. Qu’il s’agisse de valoriser une marque, développer un portefeuille, organiser ou coordonner un événement, j’aime fédérer les idées, créer du lien et transformer les ambitions en réalisations concrètes.',
       awardImage: 'default:awa-trophy',
       awardCaption: "Lauréate · Concours national Com'For Change 2026 (ESP)",
     },
@@ -468,26 +468,36 @@ export const defaultPortfolioContent: PortfolioContent = {
         id: 'soawa',
         group: 'web',
         featured: true,
-        title: 'SOAWA : Branding, packaging, spray, shooting & site web',
+        title: 'SOAWA : Branding, identité visuelle & stratégie digitale',
         subtitle: 'soawa.fr · France & Sénégal',
         category: 'Image de marque 360°',
         url: 'https://soawa.fr/',
         displayUrl: 'soawa.fr',
         description:
-          'Gestion complète de l’image de marque de A à Z : branding, sachets de commandes, cartes de remerciement, wig tag, flacon spray 100 mL, organisation du shooting photo & vidéo, réseaux sociaux et création du site soawa.fr.',
+          'Création et développement de SOAWA : identité visuelle, branding, packaging, supports de communication, shooting photo et vidéo, réseaux sociaux et conception du site e-commerce.',
         image: 'default:soawa-site',
         mobileImage: 'default:soawa-mobile',
         stageBg: 'linear-gradient(135deg, #F5E8E2 0%, #EBD7CE 55%, #DFC5BA 100%)',
-        tags: ['Branding', 'Packaging & Spray', 'Cartes & Wig Tag', 'Shooting & Social', 'Site web'],
+        tags: [
+          'Branding',
+          'Identité visuelle',
+          'Packaging',
+          'Direction artistique',
+          'E-commerce',
+          'Social Media',
+          'Création de contenu',
+          'WordPress',
+        ],
         challenge:
-          'Construire une image de marque complète et cohérente pour SOAWA sur deux marchés (France et Sénégal), de l’identité visuelle et du packaging jusqu’à l’expérience e-commerce et sociale.',
+          "Créer un univers de marque reconnaissable et cohérent pour SOAWA, avec l'objectif de proposer une expérience soignée à chaque étape, du premier contact avec la marque jusqu'à la réception de la commande. Le tout en tenant compte de deux marchés : la France et le Sénégal.",
         solution:
-          'J’ai pris en charge l’ensemble des éléments graphiques et digitaux : sachets personnalisés « Made for the Beloved in you. », cartes de remerciement & conseils d’entretien, wig tag, étiquette du Wig Care Spray 100 mL, organisation du shooting photo/vidéo, feed Instagram (@__soawa__) et création du site e-commerce soawa.fr.',
+          "Définition de l'identité visuelle autour d'un univers chic et féminin, avec une palette beige ivoire et bordeaux. Conception des différents supports : packaging, sachets, cartes de remerciement, wig tags et étiquettes de spray. Travail sur la direction artistique, préparation du shooting photo et vidéo, création des contenus pour les réseaux sociaux et conception du site e-commerce sous WordPress.",
         results: [
-          'Univers de marque décliné avec cohérence sur les sachets, cartes de remerciement, wig tag et spray',
-          'Shooting photo & vidéo éditorial organisé de A à Z',
-          'Feed Instagram structuré et communauté engagée (@__soawa__)',
-          'Site e-commerce complet mis en ligne sur soawa.fr',
+          "Univers visuel décliné sur l'ensemble des supports de la marque.",
+          'Packaging et supports de commande conçus dans le respect de la charte graphique.',
+          'Shooting photo et vidéo organisé pour présenter les produits.',
+          "Identité et présence Instagram développées autour d'une ligne éditoriale cohérente.",
+          'Site e-commerce conçu et mis en ligne : soawa.fr.',
         ],
         featuredStripIds: ['kit', 'card', 'spray', 'packaging'],
         mediaGallery: [
@@ -509,7 +519,7 @@ export const defaultPortfolioContent: PortfolioContent = {
           },
           {
             id: 'card',
-            label: 'Carte Merci',
+            label: 'Carte de remerciement',
             caption: 'Carte recto/verso « THANK YOU! » et conseils d’entretien conçue pour chaque commande.',
             type: 'image',
             src: 'default:soawa-card',
@@ -541,34 +551,10 @@ export const defaultPortfolioContent: PortfolioContent = {
           },
           {
             id: 'shooting-2',
-            label: 'Campagne',
+            label: 'Campagne social média',
             caption: 'Visuel éditorial de campagne repris sur la bannière d’accueil du site.',
             type: 'image',
             src: 'default:soawa-shooting-2',
-            aspect: 'portrait',
-          },
-          {
-            id: 'bts',
-            label: 'Organisation shooting',
-            caption: 'Coordination sur le plateau et stylisme lors du shooting.',
-            type: 'image',
-            src: 'default:soawa-bts',
-            aspect: 'landscape',
-          },
-          {
-            id: 'feed',
-            label: 'Feed Instagram',
-            caption: 'Ligne éditoriale et harmonie visuelle du compte @__soawa__.',
-            type: 'image',
-            src: 'default:soawa-feed',
-            aspect: 'portrait',
-          },
-          {
-            id: 'video',
-            label: 'Vidéo BTS',
-            caption: 'Coulisses et organisation du shooting SOAWA.',
-            type: 'video',
-            src: '/videos/soawa-shooting.mp4',
             aspect: 'portrait',
           },
         ],
@@ -584,19 +570,28 @@ export const defaultPortfolioContent: PortfolioContent = {
         url: 'https://coucou.sn/',
         displayUrl: 'coucou.sn',
         description:
-          'Création complète de la boutique en ligne « Le luxe d’être soi » : univers éditorial raffiné, collections capsules, parcours Pour Elle / Pour Lui et commande directe.',
+          "Créer un site e-commerce pour COUCOU, une marque de mode proposant des collections pour femme et homme. L'enjeu était de retranscrire son univers « Le luxe d'être soi » à travers un site élégant, facile à parcourir et adapté aux achats sur mobile.",
         image: 'default:coucou-site',
         mobileImage: 'default:coucou-mobile',
         stageBg: 'linear-gradient(135deg, #F8EFEA 0%, #EFE2DC 60%, #E7D5CD 100%)',
-        tags: ['Site Web A à Z', 'E-commerce Mode', 'UX/UI', 'Parcours mobile'],
+        tags: [
+          'Création de site web',
+          'E-commerce',
+          'UX/UI Design',
+          'WordPress',
+          'Parcours client',
+          'Mode',
+        ],
         challenge:
-          'Traduire l’univers élégant « Le luxe d’être soi » de la boutique dans une expérience digitale claire, fluide et adaptée au shopping mobile.',
+          "Créer un site e-commerce pour COUCOU, une marque de mode proposant des collections pour femme et homme. L'enjeu était de retranscrire son univers « Le luxe d'être soi » à travers un site élégant, facile à parcourir et adapté aux achats sur mobile.",
         solution:
-          'Conception et construction complète du site coucou.sn : mise en page éditoriale, page Collections (capsule Burgundy Era), navigation « Pour Elle » / « Pour Lui », panier et commande directe via WhatsApp.',
+          "Conception du site de A à Z : organisation des pages, mise en page des collections, navigation entre les univers femme et homme, présentation des produits et création d'un parcours d'achat simple. Mise en place d'un système de commande directe via WhatsApp.",
         results: [
-          'Site e-commerce complet en ligne sur coucou.sn',
-          'Parcours boutique pensé pour la rapidité sur mobile',
-          'Mise en valeur fidèle des collections femme et homme',
+          'Site e-commerce conçu et mis en ligne sur coucou.sn.',
+          'Univers de la marque retranscrit dans le design du site.',
+          'Collections femme et homme organisées et mises en valeur.',
+          'Navigation pensée pour une utilisation fluide sur mobile.',
+          'Commande facilitée grâce au contact direct via WhatsApp.',
         ],
       },
       {
@@ -610,51 +605,68 @@ export const defaultPortfolioContent: PortfolioContent = {
         url: 'https://bam.sn/',
         displayUrl: 'bam.sn',
         description:
-          'Conception de A à Z du site vitrine BAM : présentation du savoir-faire bois, aluminium et métal, catalogue filtrable par pièce, FAQ et demande de devis.',
+          'Présentation du savoir-faire bois, aluminium et métal, catalogue filtrable par pièce, FAQ et demande de devis.',
         image: 'default:bam-site',
         mobileImage: 'default:bam-mobile',
         stageBg: 'linear-gradient(135deg, #F3ECE1 0%, #E8DDD0 55%, #DDD0BE 100%)',
-        tags: ['Site Web A à Z', 'Site Vitrine', 'Catalogue & Devis', 'SEO'],
+        tags: [
+          'Refonte web',
+          'WordPress',
+          'UX/UI Design',
+          'SEO',
+          'Site vitrine',
+          'Catalogue produits',
+        ],
         challenge:
-          'Mettre en valeur le travail sur mesure de BAM auprès des particuliers et professionnels tout en facilitant la prise de contact et les demandes de devis.',
+          "Moderniser le site web de BAM pour mieux présenter son savoir-faire en menuiserie aluminium, bois et aménagement intérieur au Sénégal. L'objectif était de rendre les informations plus accessibles, de mieux valoriser les prestations et de faciliter la prise de contact.",
         solution:
-          'Création intégrale du site bam.sn : héro immersif dédié au sur-mesure, catalogue filtrable (chambre, cuisine, dressing, portes), rubrique FAQ et appels à l’action directs vers le formulaire de devis et WhatsApp.',
+          "Refonte du site : réorganisation des pages, amélioration de la navigation et du design, retravail des contenus et de la présentation des services. Mise en place d'un catalogue structuré par catégories, de formulaires de demande de devis et de points de contact directs via WhatsApp. Travail également sur les bases du référencement naturel (SEO).",
         results: [
-          'Site vitrine professionnel livré de A à Z sur bam.sn',
-          'Catalogue structuré valorisant chaque métier sur mesure',
-          'Parcours de conversion orienté demande de devis',
+          'Site web modernisé et mis en ligne sur bam.sn.',
+          'Navigation et organisation des contenus repensées.',
+          "Prestations de l'entreprise mieux mises en valeur.",
+          'Catalogue de services structuré par catégories.',
+          'Parcours de contact et de demande de devis simplifié.',
         ],
       },
       {
         id: 'm-mutuelle-engagement',
         group: 'web',
         isDualScreen: true,
-        title: 'M comme Mutuelle — Site Engagement',
+        title: 'M comme Mutuelle — Refonte site « Nos engagements »',
         subtitle: 'Maquette UX/UI construite de A à Z',
         category: 'Maquette Web A à Z',
         cardBadgeLabel: 'Maquette UX/UI A à Z',
         cardMetaLabel: '2 écrans',
         displayUrl: 'Site Engagement',
         description:
-          'Conception de A à Z de la maquette du site engagement de M comme Mutuelle : 150 ans d’histoire mutualiste, Manifeste, nos engagements, nos agences et notre équipe.',
+          "Conception d'une maquette web pour repenser la rubrique « Nos engagements » de M comme Mutuelle : valorisation de l'histoire, du manifeste, des engagements, des agences et des équipes.",
         image: 'default:m-mutuelle-eng-1',
         mobileImage: 'default:m-mutuelle-eng-2',
         stageBg: 'linear-gradient(135deg, #F2EAF4 0%, #E8DCEB 55%, #DFCFE4 100%)',
-        tags: ['Maquette A à Z', 'UX/UI Design', 'Marque Employeur', 'Site Engagement'],
+        tags: [
+          'UX/UI Design',
+          'Webdesign',
+          'Figma',
+          'Refonte web',
+          'Architecture de contenu',
+          'Storytelling',
+        ],
         challenge:
-          'Créer une plateforme dédiée à la marque employeur et aux engagements mutualistes de M comme Mutuelle, capable d’incarner ses 150 ans d’histoire et ses valeurs humaines.',
+          "Repenser la rubrique « Nos engagements » afin de rendre l'histoire, les valeurs et les actions de M comme Mutuelle plus accessibles et plus attractives. L'enjeu était de donner davantage de visibilité aux engagements de la mutuelle tout en facilitant la navigation.",
         solution:
-          'Architecture complète et conception graphique de la maquette de A à Z : page d’accueil humaine et chaleureuse, chiffres clés (12 agences, 200 000 personnes protégées, 200 collaborateurs), mise en scène visuelle du Manifeste et rubriques dédiées (Notre histoire, Nos engagements, Nos agences, Notre équipe).',
+          "Conception d'une maquette UX/UI sur Figma en travaillant sur l'organisation des contenus, la hiérarchie des informations et le parcours utilisateur. Création d'un univers graphique cohérent avec l'identité de M comme Mutuelle, en intégrant différentes rubriques : son histoire, son manifeste, ses engagements, ses agences et ses équipes.",
         results: [
-          'Maquette complète du site engagement conçue de A à Z en autonomie',
-          'Mise en valeur claire de l’identité mutualiste, du Manifeste et de la culture d’équipe',
-          'Navigation intuitive vers les 4 piliers (Histoire, Engagements, Agences, Équipe)',
+          'Maquette de la rubrique « Nos engagements » conçue.',
+          'Contenus réorganisés autour de plusieurs rubriques.',
+          'Hiérarchie des informations et navigation repensées.',
+          "Proposition d'une nouvelle expérience visuelle cohérente avec l'identité de la marque.",
         ],
         mediaGallery: [
           {
             id: 'accueil',
             label: 'Accueil & Histoire',
-            caption: 'Héro « Engagés ensemble pour votre santé », 150 ans d’histoire mutualiste et chiffres clés.',
+            caption: '',
             type: 'image',
             src: 'default:m-mutuelle-eng-1',
             aspect: 'portrait',
@@ -662,7 +674,7 @@ export const defaultPortfolioContent: PortfolioContent = {
           {
             id: 'manifeste',
             label: 'Manifeste & Rubriques',
-            caption: 'Section « Notre Manifeste » et grille éditoriale : Notre histoire, Nos engagements, Nos agences et Notre équipe.',
+            caption: '',
             type: 'image',
             src: 'default:m-mutuelle-eng-2',
             aspect: 'portrait',
@@ -745,6 +757,41 @@ export const defaultPortfolioContent: PortfolioContent = {
         'Soutien aux actions événementielles et à l’expérience client',
       ],
     },
+    {
+      id: 'halte-33',
+      company: 'Halte 33',
+      role: 'Chargée de communication',
+      period: '2022 - 2023',
+      description: 'Stage',
+      highlights: ['Stratégie', 'Social média', 'Rédaction'],
+      accentColor: '#B85032',
+      story:
+        "Participation à la communication de l'association et à la valorisation de ses actions auprès de différents publics. Création de contenus, rédaction et contribution aux supports de communication. J'ai également poursuivi mon engagement auprès de l'association en tant que bénévole.",
+      achievements: [
+        'Création de contenus',
+        'Rédaction et contribution aux supports de communication',
+      ],
+    },
+    {
+      id: 'bam-stage',
+      company: 'BAM',
+      role: 'Assistante gestion de projet',
+      period: '2020 - 2021',
+      description: 'Stage',
+      highlights: ['Organisation', 'Suivi administratif', 'Gestion de projet'],
+      accentColor: '#7A2E3A',
+      story:
+        "Découverte de la gestion de projet au sein d'une entreprise spécialisée dans la menuiserie aluminium et bois. Participation au suivi des projets, aux tâches administratives, à la communication et à l'organisation des activités de l'entreprise.",
+      achievements: [
+        "Suivi de l'avancement des projets",
+        'Préparation et suivi des dossiers clients',
+        'Coordination entre les différents intervenants',
+        'Suivi des devis et factures',
+        'Gestion et classement des documents administratifs',
+        'Suivi des commandes et des besoins matériels',
+        'Participation à la planification des activités',
+      ],
+    },
   ],
 
   skills: {
@@ -797,7 +844,7 @@ export const defaultPortfolioContent: PortfolioContent = {
         location: 'Lille',
         accentColor: '#B85032',
         story:
-          'Une spécialisation de haut niveau axée sur la capacité des marques à devenir leurs propres médias. Ce cursus explore les mécaniques narratives profondes, la psychologie du consommateur et la stratégie de déploiement de contenu multi-plateforme.',
+          'Approfondissement de la stratégie de marque, du storytelling et de la création de contenus. Une formation axée sur la manière de construire un univers de marque cohérent et de développer sa visibilité sur différents canaux.',
         modules: [
           'Stratégie de Brand Content & Storytelling',
           'Direction de Création et Communication Visuelle',
@@ -813,7 +860,7 @@ export const defaultPortfolioContent: PortfolioContent = {
         location: 'Bordeaux',
         accentColor: '#C88A3B',
         story:
-          "Approfondissement des stratégies d'influence et de la gestion de communautés. L'accent a été mis sur la sélection stratégique des relais d'opinion et la création de campagnes de communication authentiques et performantes.",
+          'Apprentissage des stratégies d’influence, de la gestion des partenariats et de l’organisation d’événements. L’objectif : savoir concevoir des campagnes qui créent du lien entre les marques et leurs publics.',
         modules: [
           "Marketing d'Influence et Relations Publics",
           'Stratégie de Communication Digitale 360°',
@@ -835,6 +882,40 @@ export const defaultPortfolioContent: PortfolioContent = {
           'Référencement Naturel (SEO) et Payant (SEA)',
           'Analyse de Trafic et Google Analytics',
           'Développement de Stratégies E-commerce',
+        ],
+      },
+      {
+        id: 'efap-bordeaux',
+        school: 'EFAP',
+        degree: 'Marketing et Communication',
+        period: '2022 - 2023',
+        location: 'Bordeaux',
+        accentColor: '#7A2E3A',
+        story:
+          'Une formation qui m’a permis de renforcer mes bases en marketing et communication, notamment en stratégie de communication, création de contenus et gestion de projets.',
+        modules: [
+          'Stratégie marketing et communication',
+          'Communication digitale',
+          'Relations presse et publiques',
+          'Création de contenus',
+          'Gestion de projet',
+        ],
+      },
+      {
+        id: 'cesag-dakar',
+        school: 'CESAG',
+        degree: 'Licence professionnelle en science de gestion',
+        period: '2020 - 2022',
+        location: 'Dakar, Sénégal',
+        accentColor: '#C88A3B',
+        story:
+          "Mes premières années d’études en gestion, avec une approche globale de l'entreprise et de son fonctionnement. J’y ai acquis des bases en management, comptabilité, finance et gestion commerciale.",
+        modules: [
+          'Comptabilité et finance',
+          'Management des organisations',
+          'Marketing',
+          'Gestion commerciale',
+          'Gestion des ressources humaines',
         ],
       },
     ],
