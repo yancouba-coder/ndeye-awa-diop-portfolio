@@ -1,247 +1,157 @@
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { GraduationCap, Calendar, MapPin, X, ArrowUpRight, BookOpen, Lightbulb } from 'lucide-react';
-
-gsap.registerPlugin(ScrollTrigger);
-
-interface EducationItem {
-  id: string;
-  school: string;
-  degree: string;
-  period: string;
-  location: string;
-  color: string;
-  story: string;
-  modules: string[];
-}
-
-const education: EducationItem[] = [
-  {
-    id: "esp-lille",
-    school: "ESP Lille",
-    degree: "Mastère 2 Brand content et stratégie de marque",
-    period: "2025 - 2026",
-    location: "Lille",
-    color: "from-brand-rose to-purple-600",
-    story: "Une spécialisation de haut niveau axée sur la capacité des marques à devenir leurs propres médias. Ce cursus explore les mécaniques narratives profondes, la psychologie du consommateur et la stratégie de déploiement de contenu multi-plateforme.",
-    modules: [
-      "Stratégie de Brand Content & Storytelling",
-      "Direction de Création et Communication Visuelle",
-      "Management de Marque et Identité Digitale",
-      "Analyse de Données et Mesure de l'Engagement"
-    ],
-  },
-  {
-    id: "esp-bordeaux",
-    school: "ESP Bordeaux",
-    degree: "Mastère 1 Marketing d’influence et événementiel",
-    period: "2024 - 2025",
-    location: "Bordeaux",
-    color: "from-blue-500 to-cyan-600",
-    story: "Approfondissement des stratégies d'influence et de la gestion de communautés. L'accent a été mis sur la sélection stratégique des relais d'opinion et la création de campagnes de communication authentiques et performantes.",
-    modules: [
-      "Marketing d'Influence et Relations Publics",
-      "Stratégie de Communication Digitale 360°",
-      "Social Media Management Avancé",
-      "Droit de la Communication et Éthique Digitale"
-    ],
-  },
-  {
-    id: "efrei-bordeaux",
-    school: "Efrei Bordeaux",
-    degree: "Bachelor 3 Marketing digital et communication",
-    period: "2023 - 2024",
-    location: "Bordeaux",
-    color: "from-emerald-500 to-teal-600",
-    story: "Diplôme certifiant de 'Chef de Projet Digital'. Une formation polyvalente couvrant les aspects techniques (SEO, Analytics) et stratégiques du webmarketing, permettant une vision globale de la performance e-business.",
-    modules: [
-      "Gestion de Projet Digital (Méthodes Agiles)",
-      "Référencement Naturel (SEO) et Payant (SEA)",
-      "Analyse de Trafic et Google Analytics",
-      "Développement de Stratégies E-commerce"
-    ],
-  },
-];
+import { useState } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  GraduationCap,
+  Lightbulb,
+  MapPin,
+  X,
+} from 'lucide-react';
+import { usePortfolioContent } from '../context/PortfolioContentContext';
+import type { EducationItem } from '../data/defaultPortfolioContent';
 
 const Formation = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const triggerRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
+  const { content } = usePortfolioContent();
+  const { subtitle, items: education } = content.formations;
   const [selectedEdu, setSelectedEdu] = useState<EducationItem | null>(null);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const track = trackRef.current;
-      if (!track) return;
-
-      const getScrollAmount = () => {
-        const trackWidth = track.scrollWidth;
-        const windowWidth = window.innerWidth;
-        return -(trackWidth - windowWidth + 64);
-      };
-
-      const tween = gsap.to(track, {
-        x: getScrollAmount,
-        ease: "none",
-        scrollTrigger: {
-          trigger: triggerRef.current,
-          start: "top top",
-          end: () => `+=${track.scrollWidth - window.innerWidth}`,
-          pin: true,
-          scrub: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            if (progressRef.current) {
-              gsap.set(progressRef.current, { width: `${self.progress * 100}%` });
-            }
-          }
-        },
-      });
-
-      return () => {
-        tween.kill();
-      };
-    }, triggerRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <section ref={sectionRef} className="relative bg-brand-dark overflow-hidden">
-      <div ref={triggerRef} className="h-screen flex flex-col justify-center">
-        <div className="px-4 sm:px-8 mb-12">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-1 bg-brand-rose rounded-full" />
-            <span className="text-white/50 text-sm uppercase tracking-widest">Éducation</span>
+    <section className="py-12 sm:py-16 bg-brand-cream border-b border-brand-border">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-8">
+        {/* Clean Single-Line Left-Aligned Header */}
+        <div className="space-y-1.5">
+          <div className="editorial-kicker">
+            <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
+            <span>Éducation</span>
           </div>
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-heading font-bold text-white mt-2">
-            Formations
+          <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
+            Formations &amp; <span className="text-brand-terracotta">diplômes</span>
           </h2>
+          <p className="text-brand-stone text-sm sm:text-base">{subtitle}</p>
         </div>
 
-        <div className="relative">
-          <div
-            ref={trackRef}
-            className="flex gap-6 sm:gap-8 px-4 sm:px-8 will-change-transform"
-            style={{ width: "max-content" }}
-          >
-            {education.map((edu, index) => (
-              <div
-                key={index}
-                className="flex-shrink-0 w-[85vw] sm:w-[50vw] md:w-[40vw] lg:w-[30vw] max-w-md"
-              >
-                <div className="glass-card-strong rounded-3xl p-6 sm:p-8 h-full hover-lift group border border-white/10 flex flex-col">
-                  <div className={`h-2 w-full rounded-full bg-gradient-to-r ${edu.color} mb-6`} />
-                  
-                  <div className="flex items-start justify-between gap-4 mb-4">
-                    <div>
-                      <div className="flex items-center gap-2 text-white/50 text-sm mb-1">
-                        <GraduationCap className="w-4 h-4" />
-                        <span>École / Université</span>
-                      </div>
-                      <h3 className="text-xl sm:text-2xl font-heading font-bold text-white group-hover:text-brand-rose transition-colors">
-                        {edu.school}
-                      </h3>
-                    </div>
-                  </div>
+        {/* Balanced Editorial Grid — 2x2 when 4 formations, 3-col otherwise */}
+        <div
+          className={`grid gap-6 ${
+            education.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-3'
+          }`}
+        >
+          {education.map((edu, index) => (
+            <article
+              key={edu.id}
+              className="group relative ada-warm-card ada-warm-card-hover p-6 flex flex-col justify-between"
+            >
+              <div>
+                <div
+                  className="h-1 w-14 rounded-full mb-5"
+                  style={{ backgroundColor: edu.accentColor }}
+                />
 
-                  <p className="text-brand-rose font-medium mb-4">{edu.degree}</p>
-
-                  <div className="flex flex-col gap-2 mb-8">
-                    <div className="flex items-center gap-2 text-white/50 text-sm">
-                      <Calendar className="w-4 h-4" />
-                      <span>{edu.period}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-white/50 text-sm">
-                      <MapPin className="w-4 h-4" />
-                      <span>{edu.location}</span>
-                    </div>
-                  </div>
-
-                  <button 
-                    onClick={() => setSelectedEdu(edu)}
-                    className="mt-auto group/btn flex items-center gap-2 text-white/40 hover:text-brand-rose transition-colors text-sm font-medium"
-                  >
-                    Détails du cursus
-                    <ArrowUpRight className="w-4 h-4 transform group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
-                  </button>
+                <div className="flex items-center justify-between text-xs text-brand-muted mb-2.5">
+                  <span className="inline-flex items-center gap-1.5">
+                    <GraduationCap className="w-4 h-4 text-brand-terracotta" />
+                    <span>0{index + 1}</span>
+                  </span>
+                  <span>{edu.period}</span>
                 </div>
-              </div>
-            ))}
-            <div className="flex-shrink-0 w-8 sm:w-16" />
-          </div>
-        </div>
 
-        {/* Progress bar */}
-        <div className="px-4 sm:px-8 mt-12">
-          <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-            <div
-              ref={progressRef}
-              className="h-full bg-gradient-to-r from-brand-rose to-brand-purple rounded-full will-change-transform"
-              style={{ width: "0%" }}
-            />
-          </div>
+                <h3 className="font-heading text-xl sm:text-2xl font-semibold text-brand-ink mb-1.5 group-hover:text-brand-terracotta transition-colors">
+                  {edu.school}
+                </h3>
+                <p className="text-brand-terracotta text-sm font-medium mb-3 leading-snug">
+                  {edu.degree}
+                </p>
+                <p className="text-brand-stone text-sm leading-relaxed mb-5">
+                  {edu.story}
+                </p>
+              </div>
+
+              <button
+                onClick={() => setSelectedEdu(edu)}
+                className="pt-4 border-t border-brand-border inline-flex items-center justify-between text-sm font-medium text-brand-ink hover:text-brand-terracotta transition-colors w-full"
+              >
+                <span>Détails du cursus</span>
+                <span className="w-8 h-8 rounded-full bg-brand-ink text-brand-cream group-hover:bg-brand-terracotta flex items-center justify-center transition-colors">
+                  <ArrowRight className="w-4 h-4" />
+                </span>
+              </button>
+            </article>
+          ))}
         </div>
       </div>
 
-      {/* Detail Modal Overlay */}
+      {/* Education Detail Modal */}
       {selectedEdu && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div 
-            className="absolute inset-0 bg-brand-dark/90 backdrop-blur-xl"
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-brand-ink/80 backdrop-blur-sm"
             onClick={() => setSelectedEdu(null)}
           />
-          
-          <div className="relative w-full max-w-2xl glass-card-strong rounded-3xl overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-300">
-            <div className={`h-2 bg-gradient-to-r ${selectedEdu.color}`} />
-            
-            <div className="p-8 sm:p-12">
-              <button 
+
+          <div
+            className="relative w-full max-w-2xl rounded-[12px] bg-brand-cream text-brand-ink border border-brand-border overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className="h-1.5 w-full"
+              style={{ backgroundColor: selectedEdu.accentColor }}
+            />
+
+            <div className="p-7 sm:p-9">
+              <button
                 onClick={() => setSelectedEdu(null)}
-                className="absolute top-6 right-6 w-10 h-10 rounded-full glass-card flex items-center justify-center text-white/60 hover:text-white transition-colors"
+                className="absolute top-6 right-6 w-10 h-10 rounded-full border border-brand-border bg-brand-paper flex items-center justify-center text-brand-stone hover:text-brand-ink"
+                aria-label="Fermer"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="mb-8">
-                <div className="flex items-center gap-2 text-brand-rose text-sm font-medium mb-2">
+              <div className="mb-6 pr-10">
+                <div className="flex items-center gap-2 text-brand-terracotta text-xs font-semibold uppercase tracking-[0.16em] mb-2">
                   <BookOpen className="w-4 h-4" />
-                  <span>Curriculum & Objectifs</span>
+                  <span>Curriculum &amp; Objectifs</span>
                 </div>
-                <h3 className="text-3xl font-heading font-bold text-white mb-2">{selectedEdu.school}</h3>
-                <p className="text-white/60 mb-6 leading-relaxed">
+                <h3 className="font-heading text-2xl sm:text-3xl font-semibold text-brand-ink mb-1">
+                  {selectedEdu.school}
+                </h3>
+                <p className="text-brand-terracotta font-medium text-sm mb-3">
+                  {selectedEdu.degree}
+                </p>
+                <p className="text-brand-stone text-sm sm:text-base leading-relaxed whitespace-pre-line">
                   {selectedEdu.story}
                 </p>
               </div>
 
-              <div className="space-y-6">
-                <div>
-                  <div className="flex items-center gap-2 text-white/40 text-xs uppercase tracking-widest mb-4">
-                    <Lightbulb className="w-4 h-4 text-brand-rose" />
-                    <span>Modules Majeurs</span>
-                  </div>
-                  <div className="grid sm:grid-cols-2 gap-3">
-                    {selectedEdu.modules.map((item, i) => (
-                      <div key={i} className="flex gap-3 items-center p-3 rounded-xl bg-white/5 border border-white/5">
-                        <div className="w-1.5 h-1.5 rounded-full bg-brand-rose" />
-                        <p className="text-white/80 text-xs leading-tight">{item}</p>
-                      </div>
-                    ))}
-                  </div>
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-brand-muted text-xs font-semibold uppercase tracking-[0.16em]">
+                  <Lightbulb className="w-4 h-4 text-brand-terracotta" />
+                  <span>Modules Majeurs</span>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {selectedEdu.modules.map((item, i) => (
+                    <div
+                      key={i}
+                      className="flex gap-3 items-center p-3.5 rounded-[10px] bg-brand-paper border border-brand-border"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-brand-terracotta shrink-0" />
+                      <p className="text-brand-ink text-xs sm:text-sm leading-snug">
+                        {item}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              <div className="mt-12 flex items-center justify-between text-white/30 text-xs">
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-3 h-3" />
-                  <span>Promotion {selectedEdu.period}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <MapPin className="w-3 h-3" />
-                  <span>{selectedEdu.location}</span>
-                </div>
+              <div className="mt-6 pt-4 border-t border-brand-border flex items-center justify-between text-brand-muted text-xs">
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5" />
+                  Promotion {selectedEdu.period}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5" />
+                  {selectedEdu.location}
+                </span>
               </div>
             </div>
           </div>

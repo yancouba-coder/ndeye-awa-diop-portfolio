@@ -1,400 +1,751 @@
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Eye, MessageCircle, ArrowUpRight, X, Target, Lightbulb, TrendingUp, ArrowRight, Trophy } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  ExternalLink,
+  Lightbulb,
+  Lock,
+  Play,
+  Target,
+  Trophy,
+  X,
+} from 'lucide-react';
+import { usePortfolioContent } from '../context/PortfolioContentContext';
+import {
+  resolveAssetSrc,
+  type ProjectItem,
+} from '../data/defaultPortfolioContent';
 
-import mMutuelleImg from '../assets/images/projects/m_comme_mutuelle.jpg';
-import oparebriseImg from '../assets/images/projects/oparebrise_33.jpg';
-import zolaMediaImg from '../assets/images/projects/zola_media.jpg';
-import fontdouceImg from '../assets/images/projects/fontdouce.jpg';
-
-
-gsap.registerPlugin(ScrollTrigger);
-
-interface Project {
-  id: number;
-  title: string;
-  category: string;
-  description: string;
-  image: string;
-  stats: {
-    views: string;
-    likes: string;
-    engagement: string;
-  };
-  color: string;
-  challenge: string;
-  solution: string;
-  results: string[];
-}
-
-const projects: Project[] = [
-  {
-    id: 1,
-    title: "M comme Mutuelle",
-    category: "Événementiel & Activation",
-    description: "Piloter une stratégie d’activation sur un événement à fort impact.",
-    image: mMutuelleImg,
-    stats: { views: "125K", likes: "8.5K", engagement: "12%" },
-    color: "from-rose-500 to-pink-600",
-    challenge: "Valoriser la présence de la mutuelle en tant que partenaire majeur d’un événement d’envergure, en créant une expérience visible, engageante et cohérente avec son image.",
-    solution: "J’ai conçu et piloté l’ensemble du dispositif de communication autour de l’événement, en pensant à la fois l’expérience terrain et les activations de marque (goodies, interactions). L’objectif : créer une présence visible et cohérente capable de capter l’attention et générer du lien.",
-    results: [
-      "Forte visibilité de la marque sur l’événement",
-      "Engagement direct avec le public via des activations terrain",
-      "Retours positifs sur l’expérience proposée et la proximité créée",
-      "Bilan post-événement validant la pertinence des actions"
-    ]
-  },
-  {
-    id: 2,
-    title: "Oparebrise 33",
-    category: "SEO & Digital Local",
-    description: "Positionner la marque en première position sur les recherches locales.",
-    image: oparebriseImg,
-    stats: { views: "89K", likes: "5.2K", engagement: "8.5%" },
-    color: "from-blue-500 to-cyan-600",
-    challenge: "Améliorer la visibilité locale de l’entreprise dans un environnement concurrentiel et générer du trafic qualifié via les moteurs de recherche.",
-    solution: "Refonte complète du contenu du site avec une approche orientée SEO : intégration de mots-clés stratégiques et optimisation technique globale. Alignement des contenus avec les attentes utilisateurs pour booster la conversion.",
-    results: [
-      "Positionnement en #1 sur les recherches locales (Cenon)",
-      "Augmentation significative du trafic qualifié",
-      "Amélioration de la visibilité et de la présence en ligne"
-    ]
-  },
-  {
-    id: 3,
-    title: "Zola média",
-    category: "Communication 360°",
-    description: "Construire une stratégie de communication pour un événement local.",
-    image: zolaMediaImg,
-    stats: { views: "200K", likes: "-", engagement: "+45%" },
-    color: "from-emerald-500 to-teal-600",
-    challenge: "Concevoir une stratégie de communication complète pour le lancement et la promotion d’un événement local de grande ampleur.",
-    solution: "Structuration d'un dispositif 360° : identité visuelle, stratégie digitale (RS, emailing), supports print et plan d'activation. Focus sur la cohérence visuelle pour générer une fréquentation maximale.",
-    results: [
-      "Mise en place d’une communication 360° cohérente",
-      "Déploiement de supports variés (digital + terrain)",
-      "Visibilité renforcée autour de l’événement"
-    ]
-  },
-  {
-    id: 4,
-    title: "Parc aventure Fontdouce",
-    category: "UX/UI & Web Performance",
-    description: "Refondre un site pour améliorer navigation et performance.",
-    image: fontdouceImg,
-    stats: { views: "56K", likes: "3.8K", engagement: "15%" },
-    color: "from-amber-500 to-orange-600",
-    challenge: "Repenser entièrement l’expérience digitale du site pour améliorer la lisibilité, l’attractivité et la fluidité de la navigation.",
-    solution: "Conception de la maquette mobile (UX/UI) en autonomie sur Figma. Structuration des parcours utilisateurs et mise à jour globale des contenus, visuels et catégories pour une refonte efficace.",
-    results: [
-      "Amélioration majeure de l’expérience utilisateur",
-      "Site plus clair, structuré et engageant",
-      "Refonte globale réussie et validée techniquement"
-    ]
-  },
-];
-
-
-const Projects = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLDivElement>(null);
-  const cardsRef = useRef<HTMLDivElement>(null);
-  const [isVaultOpen, setIsVaultOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Title animation
-      gsap.fromTo(
-        titleRef.current,
-        { y: 50, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            end: "top 50%",
-            scrub: 0.5,
-          },
-        }
-      );
-
-      // Cards stagger animation
-      const cards = cardsRef.current?.querySelectorAll('.project-card');
-      if (cards) {
-        cards.forEach((card, i) => {
-          gsap.fromTo(
-            card,
-            { 
-              y: 80, 
-              opacity: 0,
-              rotateX: 15,
-            },
-            {
-              y: 0,
-              opacity: 1,
-              rotateX: 0,
-              ease: "none",
-              scrollTrigger: {
-                trigger: sectionRef.current,
-                start: `top+=${i * 100} 70%`,
-                end: `top+=${i * 100 + 300} 40%`,
-                scrub: 0.5,
-              },
-            }
-          );
-        });
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+// ─── Creative Laptop + Smartphone Studio Mockup Showcase ─────────────────────
+const DeviceShowcase = ({
+  url,
+  desktopImg,
+  mobileImg,
+  alt,
+  stageBg,
+  compact = false,
+  isDualScreen = false,
+}: {
+  url: string;
+  desktopImg: string;
+  mobileImg?: string;
+  alt: string;
+  stageBg?: string;
+  compact?: boolean;
+  isDualScreen?: boolean;
+}) => {
+  const resolvedDesktop = resolveAssetSrc(desktopImg);
+  const resolvedMobile = resolveAssetSrc(mobileImg);
 
   return (
-    <section ref={sectionRef} className="relative min-h-screen bg-brand-dark z-45 py-20 overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-brand-dark via-brand-purple/5 to-brand-dark" />
-        <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-brand-rose/5 to-transparent" />
-      </div>
+    <div
+      className={`relative rounded-[12px] overflow-hidden border border-brand-ink/10 ${
+        compact ? 'px-4 pt-9 pb-5' : 'px-5 sm:px-8 pt-11 pb-7 sm:pb-9'
+      }`}
+      style={{
+        background:
+          stageBg || 'linear-gradient(135deg, #F5ECE4 0%, #EADCD0 100%)',
+      }}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-10 -right-10 w-44 h-44 rounded-full bg-brand-paper/45 blur-2xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-brand-terracotta/15 blur-2xl"
+      />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8">
-        {/* Header */}
-        <div ref={titleRef} className="mb-12 will-change-transform">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-1 bg-brand-rose rounded-full" />
-            <span className="text-white/50 text-sm uppercase tracking-widest">Portfolio</span>
-          </div>
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-            <div>
-              <h2 className="text-4xl sm:text-5xl md:text-6xl font-heading font-bold text-white mb-2">
-                Projets Récents
-              </h2>
-              <p className="text-white/60 max-w-xl">
-                Découvrez une sélection de mes réalisations en communication digitale et brand content.
-              </p>
-            </div>
-            <button 
-              onClick={() => setIsVaultOpen(true)}
-              className="btn-outline flex items-center gap-2 self-start sm:self-auto group"
-            >
-              Voir tous les projets
-              <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-            </button>
-          </div>
-        </div>
-
-        {/* Projects grid */}
-        <div ref={cardsRef} className="grid md:grid-cols-2 gap-6" style={{ perspective: "1000px" }}>
-          {projects.map((project) => (
-            <div
-              key={project.id}
-              className="project-card will-change-transform cursor-pointer"
-              onClick={() => setSelectedProject(project)}
-            >
-              <div className="group relative glass-card-strong rounded-3xl overflow-hidden hover-lift">
-                <div className={`relative h-56 sm:h-64 overflow-hidden`}>
-                  <img 
-                    src={project.image} 
-                    alt={project.title}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/80 via-transparent to-transparent" />
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3 py-1.5 rounded-full glass-card text-white text-xs font-medium">{project.category}</span>
-                  </div>
-                </div>
-
-
-                <div className="p-6">
-                  <h3 className="text-xl font-heading font-bold text-white mb-2 group-hover:text-brand-rose transition-colors">{project.title}</h3>
-                  <p className="text-white/60 text-sm leading-relaxed mb-4">{project.description}</p>
-                  <div className="flex items-center gap-4 pt-4 border-t border-white/10">
-                    <div className="flex items-center gap-1.5 text-white/50">
-                      <Eye className="w-4 h-4" />
-                      <span className="text-xs">{project.stats.views}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-white/50">
-                      <MessageCircle className="w-4 h-4" />
-                      <span className="text-xs">{project.stats.engagement}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Project Vault Storytelling View */}
-      {isVaultOpen && (
-        <div className="fixed inset-0 z-[120] bg-brand-dark overflow-y-auto animate-in slide-in-from-bottom duration-500">
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 py-20 relative">
-            <button 
-              onClick={() => setIsVaultOpen(false)}
-              className="fixed top-8 right-8 z-[130] w-12 h-12 rounded-full glass-card-strong flex items-center justify-center text-white hover:text-brand-rose transition-colors"
-            >
-              <X className="w-6 h-6" />
-            </button>
-
-            <div className="mb-20">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-1 bg-brand-rose rounded-full" />
-                <span className="text-white/50 text-sm uppercase tracking-widest">Storytelling</span>
-              </div>
-              <h1 className="text-5xl sm:text-7xl font-heading font-bold text-white">Mes Projets</h1>
-            </div>
-
-            <div className="space-y-32">
-              {projects.map((project) => (
-                <div key={project.id} className="grid lg:grid-cols-2 gap-16 items-start">
-                  {/* Visual Side */}
-                  <div className="relative group">
-                    <div className={`aspect-video rounded-3xl overflow-hidden`}>
-                       <img 
-                         src={project.image} 
-                         alt={project.title}
-                         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                       />
-                       <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/40 via-transparent to-transparent" />
-                    </div>
-                  </div>
-
-
-                  {/* Narrative Side */}
-                  <div className="space-y-12">
-                     <div>
-                        <span className="text-brand-rose font-medium tracking-widest uppercase text-xs">{project.category}</span>
-                        <h2 className="text-4xl font-heading font-bold text-white mt-4">{project.title}</h2>
-                     </div>
-
-                     <div className="grid gap-8">
-                        <div className="space-y-4">
-                           <div className="flex items-center gap-2 text-white/40 text-sm font-medium uppercase tracking-tighter">
-                              <Target className="w-4 h-4 text-rose-500" />
-                              <span>Le Challenge</span>
-                           </div>
-                           <p className="text-white/70 leading-relaxed font-light text-lg italic">"{project.challenge}"</p>
-                        </div>
-
-                        <div className="space-y-4">
-                           <div className="flex items-center gap-2 text-white/40 text-sm font-medium uppercase tracking-tighter">
-                              <Lightbulb className="w-4 h-4 text-emerald-500" />
-                              <span>La Stratégie</span>
-                           </div>
-                           <p className="text-white/60 leading-relaxed">{project.solution}</p>
-                        </div>
-
-                        <div className="space-y-6">
-                           <div className="flex items-center gap-2 text-white/40 text-sm font-medium uppercase tracking-tighter">
-                              <TrendingUp className="w-4 h-4 text-blue-500" />
-                              <span>Impact & ROI</span>
-                           </div>
-                           <div className="space-y-3">
-                              {project.results.map((result, i) => (
-                                <div key={i} className="flex items-center gap-4 p-4 rounded-2xl glass-card border border-white/5">
-                                   <div className="w-2 h-2 rounded-full bg-brand-rose" />
-                                   <p className="text-white/80 text-sm">{result}</p>
-                                </div>
-                              ))}
-                           </div>
-                        </div>
-                     </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-40 text-center border-t border-white/10 pt-20">
-               <h3 className="text-3xl font-heading font-bold text-white mb-6">Prêt à écrire votre propre histoire ?</h3>
-               <button onClick={() => setIsVaultOpen(false)} className="btn-primary flex items-center gap-2 mx-auto">
-                  Discuter d'un projet
-                  <ArrowRight className="w-4 h-4" />
-               </button>
-            </div>
-          </div>
+      {/* Floating URL / Label chip */}
+      {url && (
+        <div className="absolute top-3 left-3.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-paper/90 backdrop-blur-sm border border-brand-ink/10 text-[11px] font-medium text-brand-ink">
+          <Lock className="w-2.5 h-2.5 text-brand-terracotta" />
+          <span>{url}</span>
         </div>
       )}
-      {/* Project Detail Modal */}
-      {selectedProject && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-          <div 
-            className="absolute inset-0 bg-brand-dark/90 backdrop-blur-xl"
+
+      {/* Laptop + Overlapping Phone / Second Screen Stage */}
+      <div className="relative flex items-end justify-center">
+        {/* MacBook-style Laptop */}
+        <div
+          className={`relative transition-transform duration-500 group-hover:-translate-y-1 ${
+            resolvedMobile ? 'w-[86%] mr-[10%]' : 'w-[94%]'
+          }`}
+        >
+          <div className="rounded-t-[10px] sm:rounded-t-[12px] bg-[#191614] p-[5px] sm:p-[7px] pb-[6px] shadow-[0_22px_38px_-14px_rgba(25,22,20,0.42)] border border-white/10">
+            <div className="flex justify-center mb-[3px]">
+              <span className="w-1 h-1 rounded-full bg-white/25" />
+            </div>
+            <div className="rounded-[4px] overflow-hidden aspect-[16/10] bg-brand-paper">
+              {resolvedDesktop && (
+                <img
+                  src={resolvedDesktop}
+                  alt={`${alt} — vue ordinateur`}
+                  className="w-full h-full object-cover object-top"
+                  loading="lazy"
+                />
+              )}
+            </div>
+          </div>
+          <div className="relative -mx-[4%] h-[8px] sm:h-[10px] rounded-b-[10px] bg-gradient-to-b from-[#E3DBD2] via-[#D2C7BB] to-[#B7AA9C] shadow-[0_12px_20px_-8px_rgba(25,22,20,0.35)]">
+            <div className="mx-auto w-12 sm:w-16 h-[3px] rounded-b-full bg-[#9D9083]/70" />
+          </div>
+        </div>
+
+        {/* Overlapping Modern Smartphone (or Tablet/Second Mockup Screen) */}
+        {resolvedMobile && (
+          <div
+            className={`absolute right-0 bottom-0 z-20 transition-transform duration-500 group-hover:-translate-y-2.5 ${
+              isDualScreen
+                ? 'w-[34%]'
+                : compact
+                  ? 'w-[27%]'
+                  : 'w-[26%] sm:w-[25%]'
+            }`}
+          >
+            <div
+              className={`${
+                isDualScreen
+                  ? 'rounded-[10px] p-[4px]'
+                  : 'rounded-[14px] sm:rounded-[18px] p-[3.5px] sm:p-[5px]'
+              } bg-[#191614] shadow-[0_22px_36px_-10px_rgba(25,22,20,0.52)] ring-1 ring-white/20`}
+            >
+              <div
+                className={`relative overflow-hidden bg-brand-paper ${
+                  isDualScreen
+                    ? 'rounded-[7px] aspect-[4/4.8]'
+                    : 'rounded-[11px] sm:rounded-[13px] aspect-[9/18.5]'
+                }`}
+              >
+                {!isDualScreen && (
+                  <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-10 w-7 sm:w-9 h-[5px] sm:h-[6px] rounded-full bg-[#191614]" />
+                )}
+                <img
+                  src={resolvedMobile}
+                  alt={`${alt} — vue mobile`}
+                  className="w-full h-full object-cover object-top"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const Projects = () => {
+  const { content } = usePortfolioContent();
+  const { enterpriseHeader, webHeader, items } = content.projects;
+
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [activeMediaId, setActiveMediaId] = useState<string>('site');
+
+  const visibleItems = items.filter((p) => !p.hidden);
+  const enterpriseProjects = visibleItems.filter((p) => p.group === 'enterprise');
+  const webProjects = visibleItems.filter((p) => p.group === 'web');
+  const featuredWebProjects = webProjects.filter((p) => p.featured);
+  const gridWebProjects = webProjects.filter((p) => !p.featured);
+
+  const openProject = (project: ProjectItem, initialMediaId?: string) => {
+    setSelectedProject(project);
+    setActiveMediaId(initialMediaId || project.mediaGallery?.[0]?.id || 'site');
+  };
+
+  useEffect(() => {
+    document.body.style.overflow = selectedProject ? 'hidden' : '';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [selectedProject]);
+
+  const activeMedia =
+    selectedProject?.mediaGallery?.find((m) => m.id === activeMediaId) ||
+    selectedProject?.mediaGallery?.[0];
+
+  return (
+    <section className="py-12 sm:py-16 bg-brand-sand/55 border-b border-brand-border">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-14">
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        {/* 1. PROJETS D'ENTREPRISES (EN PREMIER) — ADA FULL-BLEED PHOTO CARDS  */}
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        {enterpriseProjects.length > 0 && (
+          <div className="space-y-7">
+            <div className="space-y-1.5">
+              <div className="editorial-kicker">
+                <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
+                <span>{enterpriseHeader.kicker}</span>
+              </div>
+              <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
+                {enterpriseHeader.titlePrefix}{' '}
+                <span className="text-brand-terracotta">
+                  {enterpriseHeader.titleHighlight}
+                </span>
+              </h2>
+              <p className="text-sm sm:text-base text-brand-stone">
+                {enterpriseHeader.subtitle}
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {enterpriseProjects.map((project) => (
+                <article
+                  key={project.id}
+                  onClick={() => openProject(project)}
+                  className="group relative cursor-pointer rounded-[12px] overflow-hidden border border-brand-ink/12 aspect-[3/4] bg-brand-espresso"
+                >
+                  <img
+                    src={resolveAssetSrc(project.image)}
+                    alt={project.title}
+                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                    loading="lazy"
+                  />
+
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, rgba(25, 22, 20, 0.05) 0%, rgba(25, 22, 20, 0.25) 45%, rgba(25, 22, 20, 0.88) 100%)',
+                    }}
+                  />
+
+                  <div className="absolute top-4 left-4">
+                    <span className="px-3 py-1 rounded-full bg-brand-cream/95 text-brand-ink text-[11px] font-medium">
+                      {project.category}
+                    </span>
+                  </div>
+
+                  <div className="absolute inset-x-0 bottom-0 p-5 flex flex-col justify-end gap-3">
+                    <div className="space-y-1.5 pr-10">
+                      <h3 className="font-heading text-xl font-semibold text-brand-cream leading-tight">
+                        {project.title}
+                      </h3>
+                      <p className="text-xs sm:text-[13px] leading-relaxed text-brand-cream/85">
+                        {project.description}
+                      </p>
+                    </div>
+
+                    <span
+                      className="absolute bottom-4 right-4 w-10 h-10 rounded-full bg-brand-ink text-brand-cream border border-brand-cream/20 group-hover:bg-brand-terracotta flex items-center justify-center transition-colors"
+                      aria-hidden="true"
+                    >
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        {/* 2. SITES WEB & UNIVERS DE MARQUE — LAPTOP + PHONE CREATIVE SHOWCASE */}
+        {/* ═══════════════════════════════════════════════════════════════════ */}
+        {webProjects.length > 0 && (
+          <div className="space-y-7 pt-10 border-t border-brand-border">
+            <div className="space-y-1.5">
+              <div className="editorial-kicker">
+                <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
+                <span>{webHeader.kicker}</span>
+              </div>
+              <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
+                {webHeader.titlePrefix}{' '}
+                <span className="text-brand-terracotta">
+                  {webHeader.titleHighlight}
+                </span>
+              </h2>
+              <p className="text-sm sm:text-base text-brand-stone">
+                {webHeader.subtitle}
+              </p>
+            </div>
+
+            {/* Featured Split Cards (e.g. SOAWA 360°) */}
+            {featuredWebProjects.map((project) => {
+              const stripItems =
+                project.mediaGallery
+                  ?.filter((m) =>
+                    project.featuredStripIds?.length
+                      ? project.featuredStripIds.includes(m.id)
+                      : m.type === 'image' && m.id !== 'site'
+                  )
+                  .slice(0, 4) || [];
+
+              return (
+                <article
+                  key={project.id}
+                  className="group ada-warm-card p-5 sm:p-7"
+                >
+                  <div className="grid lg:grid-cols-12 gap-7 items-center">
+                    <div className="lg:col-span-6 space-y-3">
+                      <div
+                        className="cursor-pointer"
+                        onClick={() => openProject(project, 'site')}
+                      >
+                        <DeviceShowcase
+                          url={project.displayUrl || project.title}
+                          desktopImg={project.image}
+                          mobileImg={project.mobileImage}
+                          alt={project.title}
+                          stageBg={project.stageBg}
+                          isDualScreen={project.isDualScreen}
+                        />
+                      </div>
+
+                      {stripItems.length > 0 && (
+                        <div className="grid grid-cols-4 gap-2.5">
+                          {stripItems.map((item) => (
+                            <button
+                              key={item.id}
+                              onClick={() => openProject(project, item.id)}
+                              className="group/thumb relative aspect-[4/3] rounded-[10px] overflow-hidden border border-brand-border bg-brand-sand text-left focus:outline-none focus:ring-2 focus:ring-brand-terracotta"
+                            >
+                              <img
+                                src={resolveAssetSrc(item.src)}
+                                alt={`${project.title} — ${item.label}`}
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
+                                loading="lazy"
+                              />
+                              <div
+                                className="absolute inset-0 flex items-end p-2"
+                                style={{
+                                  background:
+                                    'linear-gradient(transparent 35%, rgba(25, 22, 20, 0.78) 100%)',
+                                }}
+                              >
+                                <span className="text-[10px] sm:text-[11px] font-medium text-brand-cream leading-tight">
+                                  {item.label}
+                                </span>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lg:col-span-6 space-y-4">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="px-3 py-1 rounded-full bg-brand-terracotta-soft text-brand-terracotta-dark text-xs font-medium">
+                          {project.category}
+                        </span>
+                        {project.subtitle && (
+                          <span className="text-xs text-brand-muted">
+                            {project.subtitle}
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="font-heading text-2xl sm:text-3xl font-semibold text-brand-ink leading-snug">
+                        {project.title}
+                      </h3>
+
+                      <p className="text-sm sm:text-base text-brand-stone leading-relaxed">
+                        {project.description}
+                      </p>
+
+                      <div className="flex flex-wrap gap-2">
+                        {project.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-3 py-1 rounded-full bg-brand-sand text-brand-ink text-xs font-medium"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-3 pt-2">
+                        <button
+                          onClick={() =>
+                            openProject(project, stripItems[0]?.id || 'site')
+                          }
+                          className="btn-ada-soft group/btn"
+                        >
+                          <span>Voir les créations &amp; vidéo</span>
+                          <span className="w-7 h-7 rounded-full bg-brand-ink text-brand-cream flex items-center justify-center transition-transform group-hover/btn:translate-x-0.5">
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </span>
+                        </button>
+
+                        {project.url && (
+                          <a
+                            href={project.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-outline py-2.5 px-5 text-xs sm:text-sm no-underline"
+                          >
+                            <span>Visiter {project.displayUrl || 'le site'}</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+
+            {/* Bottom 3-Column Grid */}
+            {gridWebProjects.length > 0 && (
+              <div className="grid md:grid-cols-3 gap-6">
+                {gridWebProjects.map((project) => (
+                  <article
+                    key={project.id}
+                    className="group ada-warm-card ada-warm-card-hover p-4 flex flex-col justify-between gap-4"
+                  >
+                    <div className="space-y-4">
+                      <div
+                        className="cursor-pointer"
+                        onClick={() => openProject(project)}
+                      >
+                        <DeviceShowcase
+                          url={project.displayUrl || project.title}
+                          desktopImg={project.image}
+                          mobileImg={project.mobileImage}
+                          alt={project.title}
+                          stageBg={project.stageBg}
+                          compact
+                          isDualScreen={project.isDualScreen}
+                        />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-brand-terracotta-soft text-brand-terracotta-dark text-[11px] font-medium">
+                          {project.cardBadgeLabel || project.category}
+                        </span>
+                        {project.cardMetaLabel && (
+                          <span className="text-[11px] text-brand-muted">
+                            {project.cardMetaLabel}
+                          </span>
+                        )}
+                      </div>
+                      <div className="space-y-1.5">
+                        <h4 className="font-heading text-lg font-semibold text-brand-ink group-hover:text-brand-terracotta transition-colors">
+                          {project.title}
+                        </h4>
+                        <p className="text-xs sm:text-sm text-brand-stone leading-relaxed">
+                          {project.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-brand-border flex items-center justify-between gap-2">
+                      {project.url ? (
+                        <a
+                          href={project.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-terracotta hover:underline underline-offset-4 no-underline"
+                        >
+                          <span>Visiter le site</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      ) : (
+                        <button
+                          onClick={() => openProject(project)}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-terracotta hover:underline underline-offset-4"
+                        >
+                          <span>Voir le projet complet</span>
+                        </button>
+                      )}
+                      <button
+                        onClick={() => openProject(project)}
+                        className="w-9 h-9 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta flex items-center justify-center transition-colors"
+                        aria-label={`Voir ${project.title}`}
+                      >
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════════════ */}
+      {/* CASE STUDY MODAL                                                    */}
+      {/* ═══════════════════════════════════════════════════════════════════ */}
+      {selectedProject && selectedProject.group === 'enterprise' && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-6">
+          <div
+            className="absolute inset-0 bg-brand-espresso/75 backdrop-blur-sm"
             onClick={() => setSelectedProject(null)}
           />
-          
-          <div className="relative w-full max-w-4xl glass-card-strong rounded-3xl overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-300 max-h-[90vh] overflow-y-auto">
-            <div className={`h-2 bg-gradient-to-r ${selectedProject.color}`} />
-            
-            <button 
+
+          <div
+            className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-[16px] bg-brand-cream border border-brand-border shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="h-1.5 w-full bg-brand-terracotta" />
+
+            <button
               onClick={() => setSelectedProject(null)}
-              className="absolute top-6 right-6 z-10 w-10 h-10 rounded-full glass-card flex items-center justify-center text-white/60 hover:text-white transition-colors"
+              className="absolute top-5 right-5 z-20 w-10 h-10 rounded-full border border-brand-border bg-brand-paper/95 backdrop-blur-sm flex items-center justify-center text-brand-stone hover:text-brand-ink hover:border-brand-terracotta transition-colors"
+              aria-label="Fermer"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="grid md:grid-cols-2 gap-0">
-               {/* Visual Side */}
-               <div className="relative h-64 md:h-full">
-                  <img 
-                    src={selectedProject.image} 
-                    alt={selectedProject.title}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/60 via-transparent to-transparent md:bg-gradient-to-r" />
-               </div>
+              {/* Left Visual Side — Full-height photo preserving faces */}
+              <div className="relative min-h-[300px] sm:min-h-[360px] md:min-h-[540px] bg-brand-sand">
+                <img
+                  src={resolveAssetSrc(selectedProject.image)}
+                  alt={selectedProject.title}
+                  className="absolute inset-0 w-full h-full object-cover object-center"
+                />
+              </div>
 
-               {/* Content Side */}
-               <div className="p-8 sm:p-12">
-                  <div className="mb-8">
-                    <div className="flex items-center gap-2 text-brand-rose text-sm font-medium mb-2">
-                      <Target className="w-4 h-4" />
-                      <span>Le Challenge</span>
-                    </div>
-                    <h3 className="text-3xl font-heading font-bold text-white mb-2">{selectedProject.title}</h3>
-                    <p className="text-white/60 italic mb-6 leading-relaxed">
-                      "{selectedProject.challenge}"
-                    </p>
+              {/* Right Content Side — Original split layout adapted to Warm Terracotta DA */}
+              <div className="p-7 sm:p-10 space-y-7">
+                <div className="pr-8 space-y-2.5">
+                  <div className="flex items-center gap-2 text-brand-terracotta text-xs sm:text-sm font-medium">
+                    <Target className="w-4 h-4 shrink-0" />
+                    <span>Le Défi</span>
+                  </div>
+                  <h3 className="font-heading text-2xl sm:text-3xl font-semibold text-brand-ink leading-tight">
+                    {selectedProject.title}
+                  </h3>
+                  <p className="text-brand-stone italic text-sm sm:text-[15px] leading-relaxed pt-1 whitespace-pre-line">
+                    « {selectedProject.challenge} »
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-brand-muted text-xs font-semibold uppercase tracking-[0.16em]">
+                    <Lightbulb className="w-4 h-4 text-[#C88A3B] shrink-0" />
+                    <span>La Stratégie</span>
+                  </div>
+                  <p className="text-brand-ink/85 text-sm leading-relaxed whitespace-pre-line">
+                    {selectedProject.solution}
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-brand-muted text-xs font-semibold uppercase tracking-[0.16em]">
+                    <Trophy className="w-4 h-4 text-[#5C6847] shrink-0" />
+                    <span>Impact et Résultats</span>
+                  </div>
+                  <div className="grid gap-2.5">
+                    {selectedProject.results.map((result, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-3 px-4 py-3 rounded-[12px] bg-brand-paper border border-brand-border"
+                      >
+                        <span className="w-2 h-2 rounded-full bg-brand-terracotta shrink-0" />
+                        <p className="text-brand-ink text-xs sm:text-[13px] leading-snug">
+                          {result}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {selectedProject && selectedProject.group === 'web' && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-6">
+          <div
+            className="absolute inset-0 bg-brand-espresso/75 backdrop-blur-sm"
+            onClick={() => setSelectedProject(null)}
+          />
+
+          <div
+            className="relative w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-[12px] bg-brand-cream border border-brand-border shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-6 sm:px-8 py-4 bg-brand-cream/95 backdrop-blur-md border-b border-brand-border">
+              <div className="min-w-0">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-terracotta">
+                  {selectedProject.category}
+                </span>
+                <h3 className="font-heading text-xl sm:text-2xl font-semibold text-brand-ink truncate">
+                  {selectedProject.title}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-2.5 shrink-0">
+                {selectedProject.url && (
+                  <a
+                    href={selectedProject.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-terracotta text-brand-cream text-xs font-medium hover:bg-brand-terracotta-dark transition-colors no-underline"
+                  >
+                    <span>Visiter {selectedProject.displayUrl || 'le site'}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+                <button
+                  onClick={() => setSelectedProject(null)}
+                  className="w-10 h-10 rounded-full border border-brand-border bg-brand-paper flex items-center justify-center text-brand-stone hover:text-brand-ink hover:border-brand-terracotta transition-colors"
+                  aria-label="Fermer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6 sm:p-8 space-y-8">
+              {selectedProject.mediaGallery && selectedProject.mediaGallery.length > 0 ? (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {selectedProject.mediaGallery.map((media) => {
+                      const isCurrent = activeMedia?.id === media.id;
+                      return (
+                        <button
+                          key={media.id}
+                          onClick={() => setActiveMediaId(media.id)}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium transition-all ${
+                            isCurrent
+                              ? 'bg-brand-ink text-brand-cream'
+                              : 'bg-brand-paper border border-brand-border text-brand-stone hover:border-brand-terracotta hover:text-brand-terracotta'
+                          }`}
+                        >
+                          {media.type === 'video' && (
+                            <Play className="w-3 h-3 fill-current" />
+                          )}
+                          {media.label}
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  <div className="space-y-8">
-                    <div>
-                      <div className="flex items-center gap-2 text-white/40 text-xs uppercase tracking-widest mb-4">
-                        <Lightbulb className="w-4 h-4 text-amber-500" />
-                        <span>La Stratégie</span>
-                      </div>
-                      <p className="text-white/70 text-sm leading-relaxed">
-                        {selectedProject.solution}
-                      </p>
-                    </div>
-
-                    <div>
-                      <div className="flex items-center gap-2 text-white/40 text-xs uppercase tracking-widest mb-4">
-                        <Trophy className="w-4 h-4 text-emerald-500" />
-                        <span>Impact & Résultats</span>
-                      </div>
-                      <div className="grid gap-3">
-                        {selectedProject.results.map((result, i) => (
-                          <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/5">
-                            <div className="w-1.5 h-1.5 rounded-full bg-brand-rose" />
-                            <p className="text-white/80 text-xs">{result}</p>
+                  {activeMedia && (
+                    <div className="rounded-[12px] overflow-hidden border border-brand-border bg-brand-sand/70">
+                      <div className="flex items-center justify-center p-3 sm:p-5">
+                        {activeMedia.type === 'video' ? (
+                          <video
+                            key={activeMedia.src}
+                            src={resolveAssetSrc(activeMedia.src)}
+                            controls
+                            playsInline
+                            className="max-h-[480px] w-auto rounded-[10px] bg-black"
+                          />
+                        ) : activeMedia.id === 'site' &&
+                          selectedProject.displayUrl ? (
+                          <div className="w-full max-w-3xl">
+                            <DeviceShowcase
+                              url={selectedProject.displayUrl}
+                              desktopImg={selectedProject.image}
+                              mobileImg={selectedProject.mobileImage}
+                              alt={selectedProject.title}
+                              stageBg={selectedProject.stageBg}
+                              isDualScreen={selectedProject.isDualScreen}
+                            />
                           </div>
-                        ))}
+                        ) : (
+                          <img
+                            src={resolveAssetSrc(activeMedia.src)}
+                            alt={activeMedia.caption}
+                            className={`rounded-[10px] object-contain ${
+                              activeMedia.aspect === 'portrait'
+                                ? 'max-h-[520px] w-auto'
+                                : 'max-h-[480px] w-full'
+                            }`}
+                          />
+                        )}
+                      </div>
+                      <div className="px-5 py-3 bg-brand-paper border-t border-brand-border">
+                        <p className="text-xs sm:text-sm text-brand-stone">
+                          <span className="font-semibold text-brand-ink">
+                            {activeMedia.label} :
+                          </span>{' '}
+                          {activeMedia.caption}
+                        </p>
                       </div>
                     </div>
+                  )}
+                </div>
+              ) : (
+                <div className="max-w-3xl mx-auto">
+                  <DeviceShowcase
+                    url={selectedProject.displayUrl || selectedProject.title}
+                    desktopImg={selectedProject.image}
+                    mobileImg={selectedProject.mobileImage}
+                    alt={selectedProject.title}
+                    stageBg={selectedProject.stageBg}
+                    isDualScreen={selectedProject.isDualScreen}
+                  />
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap gap-2">
+                  {selectedProject.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-3 py-1.5 rounded-full bg-brand-sand text-brand-ink text-xs font-medium border border-brand-border"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                {selectedProject.url && (
+                  <a
+                    href={selectedProject.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="sm:hidden btn-primary text-xs py-2.5 px-5 no-underline"
+                  >
+                    <span>Visiter {selectedProject.displayUrl || 'le site'}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-5">
+                <div className="ada-warm-card p-6 space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-terracotta">
+                    <Target className="w-4 h-4" />
+                    <span>Le Défi</span>
                   </div>
-               </div>
+                  <p className="text-sm sm:text-[15px] text-brand-stone italic leading-relaxed whitespace-pre-line">
+                    « {selectedProject.challenge} »
+                  </p>
+                </div>
+
+                <div className="ada-warm-card p-6 space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-muted">
+                    <Lightbulb className="w-4 h-4 text-[#C88A3B]" />
+                    <span>La Stratégie</span>
+                  </div>
+                  <p className="text-sm sm:text-[15px] text-brand-ink/85 leading-relaxed whitespace-pre-line">
+                    {selectedProject.solution}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-[12px] bg-brand-sand/80 border border-brand-border p-6 space-y-4">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-brand-muted">
+                  <Trophy className="w-4 h-4 text-[#5C6847]" />
+                  <span>Impact et Résultats</span>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {selectedProject.results.map((result, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-3 p-3.5 rounded-[12px] bg-brand-paper border border-brand-border"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-brand-terracotta shrink-0" />
+                      <p className="text-sm text-brand-ink leading-snug">{result}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       )}
     </section>
-
   );
 };
 

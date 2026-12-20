@@ -1,24 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { 
-  Send, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Linkedin, 
-  Instagram,
+import { useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUp,
   CheckCircle,
-  ArrowUpRight
+  Download,
+  Linkedin,
+  Mail,
+  Phone,
 } from 'lucide-react';
 import { toast } from 'sonner';
-
-gsap.registerPlugin(ScrollTrigger);
+import { usePortfolioContent } from '../context/PortfolioContentContext';
+import { openOrDownloadPdf } from '../lib/pdfUtils';
 
 const Contact = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const { content } = usePortfolioContent();
+  const { contact, cvUrl, brandWordmark } = content.general;
+  const activeCvSrc = content.cvFile?.dataUrl || cvUrl;
+  const activeCvName = content.cvFile?.fileName || 'Cv Awa Diop.pdf';
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formData, setFormData] = useState({
@@ -28,30 +27,7 @@ const Contact = () => {
     message: '',
   });
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Content fade in
-      gsap.fromTo(
-        contentRef.current,
-        { y: 100, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            end: "top 40%",
-            scrub: 0.5,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  const CONTACT_EMAIL = "nad82467@gmail.com";
+  const CONTACT_EMAIL = contact.email || 'nad82467@gmail.com';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,17 +35,17 @@ const Contact = () => {
 
     try {
       const response = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          "Accept": "application/json"
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
           _subject: `[Portfolio] ${formData.subject} - ${formData.name}`,
           message: formData.message,
-          _captcha: "false"
+          _captcha: 'false',
         }),
       });
 
@@ -78,7 +54,7 @@ const Contact = () => {
         setFormData({ name: '', email: '', subject: '', message: '' });
         toast.success('Message envoyé avec succès ! Je vous répondrai bientôt.');
       } else {
-        throw new Error('Erreur lors de l’envoi');
+        throw new Error("Erreur lors de l'envoi");
       }
     } catch (error) {
       console.error('Contact Form Error:', error);
@@ -88,140 +64,131 @@ const Contact = () => {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData(prev => ({
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     }));
   };
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative min-h-screen bg-gradient-to-br from-gray-50 to-white z-50 py-20 overflow-hidden"
-    >
-      {/* Background decorations */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-brand-rose/5 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-brand-purple/5 rounded-full blur-3xl" />
-      </div>
-
-      {/* Content */}
-      <div ref={contentRef} className="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 will-change-transform">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="w-12 h-1 bg-brand-rose rounded-full" />
-            <span className="text-gray-400 text-sm uppercase tracking-widest">Contact</span>
-            <div className="w-12 h-1 bg-brand-rose rounded-full" />
+    <section className="pt-12 pb-8 sm:pt-16 sm:pb-10 bg-brand-sand/65">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-8">
+        {/* Clean Left-Aligned Single-Line Header */}
+        <div className="space-y-1.5">
+          <div className="editorial-kicker">
+            <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
+            <span>{contact.kicker}</span>
           </div>
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-heading font-bold text-gray-900 mb-4">
-            Travaillons ensemble
+          <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-ink leading-tight">
+            {contact.titlePrefix}{' '}
+            <span className="text-brand-terracotta">{contact.titleHighlight}</span>
           </h2>
-          <p className="text-gray-600 max-w-xl mx-auto">
-            Vous avez un projet de communication digitale ou de brand content ? Discutons de vos objectifs.
-          </p>
+          <p className="text-brand-stone text-sm sm:text-base">{contact.subtitle}</p>
         </div>
 
-        <div className="grid lg:grid-cols-5 gap-8 lg:gap-12">
-          {/* Contact info */}
-          <div className="lg:col-span-2 space-y-8">
-            <div className="space-y-6">
-              <h3 className="text-xl font-heading font-bold text-gray-900">
-                Informations de contact
-              </h3>
-              
-              <div className="space-y-4">
-                <a 
-                  href="mailto:nad82467@gmail.com"
-                  className="flex items-center gap-4 p-4 rounded-2xl bg-white shadow-sm hover:shadow-md transition-shadow group"
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          {/* Contact Info */}
+          <div className="lg:col-span-5 space-y-4">
+            {/* Availability card with 4px left Terracotta bar */}
+            {contact.availabilityTitle && (
+              <div className="relative ada-warm-card p-6 pl-7 overflow-hidden">
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-0 bottom-0 w-1 bg-brand-terracotta"
+                />
+                <p className="font-heading text-lg font-semibold text-brand-ink">
+                  {contact.availabilityTitle}
+                </p>
+                {contact.availabilitySubtitle && (
+                  <p className="text-brand-stone text-sm mt-1">
+                    {contact.availabilitySubtitle}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="space-y-3">
+              {contact.email && (
+                <a
+                  href={`mailto:${contact.email}`}
+                  className="ada-warm-card ada-warm-card-hover p-4 flex items-center gap-4 group no-underline"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-brand-rose/10 flex items-center justify-center text-brand-rose group-hover:bg-brand-rose group-hover:text-white transition-colors">
+                  <div className="w-11 h-11 rounded-[8px] bg-brand-terracotta-soft flex items-center justify-center text-brand-terracotta group-hover:bg-brand-terracotta group-hover:text-brand-cream transition-colors shrink-0">
                     <Mail className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">Email</p>
-                    <p className="text-gray-900 font-medium">nad82467@gmail.com</p>
+                    <p className="text-xs text-brand-muted">Email</p>
+                    <p className="text-brand-ink font-medium text-sm sm:text-base">
+                      {contact.email}
+                    </p>
                   </div>
                 </a>
+              )}
 
-                <a 
-                  href="tel:+33605823277"
-                  className="flex items-center gap-4 p-4 rounded-2xl bg-white shadow-sm hover:shadow-md transition-shadow group"
+              {contact.phone && (
+                <a
+                  href={`tel:${contact.phoneHref || contact.phone.replace(/\s+/g, '')}`}
+                  className="ada-warm-card ada-warm-card-hover p-4 flex items-center gap-4 group no-underline"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-brand-purple/10 flex items-center justify-center text-brand-purple group-hover:bg-brand-purple group-hover:text-white transition-colors">
+                  <div className="w-11 h-11 rounded-[8px] bg-brand-terracotta-soft flex items-center justify-center text-brand-terracotta group-hover:bg-brand-terracotta group-hover:text-brand-cream transition-colors shrink-0">
                     <Phone className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">Téléphone</p>
-                    <p className="text-gray-900 font-medium">06 05 82 32 77</p>
+                    <p className="text-xs text-brand-muted">Téléphone</p>
+                    <p className="text-brand-ink font-medium text-sm sm:text-base">
+                      {contact.phone}
+                    </p>
                   </div>
                 </a>
+              )}
 
-                <div className="flex items-center gap-4 p-4 rounded-2xl bg-white shadow-sm">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500">
-                    <MapPin className="w-5 h-5" />
+              {contact.linkedinUrl && (
+                <a
+                  href={contact.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ada-warm-card ada-warm-card-hover p-4 flex items-center gap-4 group no-underline"
+                >
+                  <div className="w-11 h-11 rounded-[8px] bg-brand-terracotta-soft flex items-center justify-center text-brand-terracotta group-hover:bg-brand-terracotta group-hover:text-brand-cream transition-colors shrink-0">
+                    <Linkedin className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-400">Localisation</p>
-                    <p className="text-gray-900 font-medium">Lille, France</p>
+                    <p className="text-xs text-brand-muted">LinkedIn</p>
+                    <p className="text-brand-ink font-medium text-sm sm:text-base">
+                      {contact.linkedinLabel || 'LinkedIn'}
+                    </p>
                   </div>
-                </div>
-              </div>
+                </a>
+              )}
             </div>
 
-            {/* Social links */}
-            <div>
-              <h3 className="text-xl font-heading font-bold text-gray-900 mb-4">
-                Réseaux sociaux
-              </h3>
-              <div className="flex gap-3">
-                <a
-                  href="https://www.linkedin.com/in/ndeye-awa-diop-494046251/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-12 h-12 rounded-xl bg-[#0077B5]/10 flex items-center justify-center text-[#0077B5] hover:bg-[#0077B5] hover:text-white transition-all duration-300"
-                >
-                  <Linkedin className="w-5 h-5" />
-                </a>
-                <a
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500/10 flex items-center justify-center text-pink-500 hover:bg-gradient-to-br hover:from-purple-500 hover:to-pink-500 hover:text-white transition-all duration-300"
-                >
-                  <Instagram className="w-5 h-5" />
-                </a>
-              </div>
-            </div>
-
-            {/* Availability badge */}
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-brand-rose/10 to-brand-purple/10 border border-brand-rose/20">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <div className="w-3 h-3 rounded-full bg-green-500" />
-                  <div className="absolute inset-0 w-3 h-3 rounded-full bg-green-500 animate-ping" />
-                </div>
-                <div>
-                  <p className="text-gray-900 font-medium">Disponible pour de nouveaux projets</p>
-                  <p className="text-gray-500 text-sm">Réponse sous 24h</p>
-                </div>
-              </div>
-            </div>
+            {activeCvSrc && (
+              <button
+                type="button"
+                onClick={() => openOrDownloadPdf(activeCvSrc, activeCvName)}
+                className="btn-outline w-full"
+              >
+                <Download className="w-4 h-4" />
+                <span>Télécharger mon CV (PDF)</span>
+              </button>
+            )}
           </div>
 
           {/* Form */}
-          <div className="lg:col-span-3">
-            <div className="bg-white rounded-3xl shadow-xl p-6 sm:p-8">
+          <div className="lg:col-span-7">
+            <div className="ada-warm-card p-6 sm:p-9">
               {isSubmitted ? (
-                <div className="text-center py-12">
-                  <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle className="w-10 h-10 text-green-500" />
+                <div className="text-center py-12 space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-brand-terracotta-soft flex items-center justify-center mx-auto">
+                    <CheckCircle className="w-8 h-8 text-brand-terracotta" />
                   </div>
-                  <h3 className="text-2xl font-heading font-bold text-gray-900 mb-2">
+                  <h3 className="font-heading text-2xl font-semibold text-brand-ink">
                     Message envoyé !
                   </h3>
-                  <p className="text-gray-600 mb-6">
+                  <p className="text-brand-stone text-sm">
                     Merci pour votre message. Je vous répondrai dans les plus brefs délais.
                   </p>
                   <button
@@ -229,21 +196,16 @@ const Contact = () => {
                       setIsSubmitted(false);
                       setFormData({ name: '', email: '', subject: '', message: '' });
                     }}
-                    className="text-brand-rose font-medium hover:underline"
+                    className="text-brand-terracotta text-sm font-semibold hover:underline underline-offset-4"
                   >
                     Envoyer un autre message
                   </button>
                 </div>
               ) : (
-                <form 
-                  ref={formRef} 
-                  onSubmit={handleSubmit} 
-                  className="space-y-6"
-                  name="contact"
-                >
-                  <div className="grid sm:grid-cols-2 gap-6">
+                <form onSubmit={handleSubmit} className="space-y-5" name="contact">
+                  <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="name" className="block text-xs font-medium text-brand-stone mb-1.5">
                         Nom complet *
                       </label>
                       <input
@@ -253,12 +215,12 @@ const Contact = () => {
                         required
                         value={formData.name}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-rose focus:ring-2 focus:ring-brand-rose/20 outline-none transition-all text-gray-900"
+                        className="ada-warm-input"
                         placeholder="Jean Dupont"
                       />
                     </div>
                     <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="email" className="block text-xs font-medium text-brand-stone mb-1.5">
                         Email *
                       </label>
                       <input
@@ -268,14 +230,14 @@ const Contact = () => {
                         required
                         value={formData.email}
                         onChange={handleChange}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-rose focus:ring-2 focus:ring-brand-rose/20 outline-none transition-all text-gray-900"
+                        className="ada-warm-input"
                         placeholder="jean@exemple.com"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="subject" className="block text-xs font-medium text-brand-stone mb-1.5">
                       Sujet *
                     </label>
                     <select
@@ -284,9 +246,10 @@ const Contact = () => {
                       required
                       value={formData.subject}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-rose focus:ring-2 focus:ring-brand-rose/20 outline-none transition-all bg-white text-gray-900"
+                      className="ada-warm-input"
                     >
                       <option value="">Sélectionnez un sujet</option>
+                      <option value="Opportunité CDI / CDD">Opportunité CDI / CDD</option>
                       <option value="project">Projet de communication</option>
                       <option value="collaboration">Collaboration</option>
                       <option value="consulting">Consulting</option>
@@ -295,7 +258,7 @@ const Contact = () => {
                   </div>
 
                   <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="message" className="block text-xs font-medium text-brand-stone mb-1.5">
                       Message *
                     </label>
                     <textarea
@@ -305,7 +268,7 @@ const Contact = () => {
                       rows={5}
                       value={formData.message}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-brand-rose focus:ring-2 focus:ring-brand-rose/20 outline-none transition-all resize-none text-gray-900"
+                      className="ada-warm-input resize-none"
                       placeholder="Décrivez votre projet..."
                     />
                   </div>
@@ -313,17 +276,16 @@ const Contact = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full btn-primary flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full btn-ada-terracotta justify-center py-3 disabled:opacity-60 disabled:cursor-not-allowed group"
                   >
                     {isSubmitting ? (
-                      <>
-                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        Envoi en cours...
-                      </>
+                      <span>Envoi en cours…</span>
                     ) : (
                       <>
-                        Envoyer le message
-                        <Send className="w-4 h-4" />
+                        <span>Envoyer le message</span>
+                        <span className="w-7 h-7 rounded-full bg-brand-ink text-brand-cream flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
                       </>
                     )}
                   </button>
@@ -333,23 +295,22 @@ const Contact = () => {
           </div>
         </div>
 
-        {/* Footer */}
-        <footer className="mt-20 pt-8 border-t border-gray-200">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl font-heading font-bold text-gradient">Awa Diop</span>
-            </div>
-            <p className="text-gray-400 text-sm">
-              © 2024 Awa Diop. Tous droits réservés.
-            </p>
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="flex items-center gap-2 text-gray-500 hover:text-brand-rose transition-colors"
-            >
-              <span className="text-sm">Retour en haut</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
-          </div>
+        {/* Clean Compact Footer */}
+        <footer className="pt-6 border-t border-brand-border flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="font-heading text-lg font-semibold text-brand-ink">
+            {brandWordmark}
+            <span className="text-brand-terracotta">.</span>
+          </p>
+          <p className="text-brand-muted text-xs">
+            {contact.footerCopyright}
+          </p>
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="w-10 h-10 rounded-full bg-brand-ink text-brand-cream hover:bg-brand-terracotta flex items-center justify-center transition-colors"
+            aria-label="Retour en haut"
+          >
+            <ArrowUp className="w-4 h-4" />
+          </button>
         </footer>
       </div>
     </section>

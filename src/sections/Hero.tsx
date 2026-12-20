@@ -1,55 +1,122 @@
-import { MapPin } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ArrowRight, Download } from 'lucide-react';
+import { usePortfolioContent } from '../context/PortfolioContentContext';
+import { resolveAssetSrc } from '../data/defaultPortfolioContent';
+import { openOrDownloadPdf } from '../lib/pdfUtils';
 
 const Hero = () => {
+  const heroRef = useRef<HTMLElement>(null);
+  const { content } = usePortfolioContent();
+  const { hero, cvUrl } = content.general;
+  const activeCvSrc = content.cvFile?.dataUrl || cvUrl;
+  const activeCvName = content.cvFile?.fileName || 'Cv Awa Diop.pdf';
+  const portraitSrc = resolveAssetSrc(hero.profileImage);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from('.hero-stagger', {
+        y: 14,
+        duration: 0.5,
+        stagger: 0.05,
+        ease: 'power2.out',
+        clearProps: 'transform',
+      });
+    }, heroRef);
+    return () => ctx.revert();
+  }, []);
+
+  const scrollTo = (id: string) => {
+    document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <section
-      className="relative bg-gradient-to-br from-brand-purple via-brand-dark to-brand-dark z-10 pt-24 pb-12 sm:pt-28 sm:pb-16 flex items-center justify-center px-4 sm:px-6 lg:px-8"
-    >
-      {/* Background grain overlay */}
-      <div className="absolute inset-0 opacity-10">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-          }}
-        />
-      </div>
-
-      {/* Content */}
-      <div className="relative z-10 text-center px-4">
-        {/* Main heading */}
-        <h1
-          className="font-heading font-black text-white leading-none select-none"
-        >
-          <span
-            className="block tracking-tighter"
+    <section ref={heroRef} id="hero" className="relative">
+      <div className="relative ada-terracotta-hero overflow-hidden pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-16">
+        {/* Heavily blurred warm photographic wash */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {portraitSrc && (
+            <img
+              src={portraitSrc}
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full object-cover scale-125 blur-[65px] opacity-40 saturate-150"
+            />
+          )}
+          <div
+            className="absolute inset-0"
             style={{
-              fontSize: 'clamp(3rem, 12vw, 10rem)',
-              lineHeight: 0.9,
+              background:
+                'linear-gradient(120deg, rgba(25, 22, 20, 0.52) 0%, rgba(150, 61, 35, 0.28) 52%, rgba(25, 22, 20, 0.42) 100%)',
             }}
-          >
-            NDEYE AWA
-          </span>
-          <span
-            className="block tracking-tighter text-gradient -mt-1 sm:-mt-3"
-            style={{
-              fontSize: 'clamp(3rem, 12vw, 10rem)',
-              lineHeight: 0.9,
-            }}
-          >
-            DIOP
-          </span>
-        </h1>
+          />
+        </div>
 
-        {/* Subtitle */}
-        <p className="mt-6 sm:mt-8 text-lg sm:text-xl md:text-2xl text-white/80 font-body font-light tracking-wide">
-          Chargée de communication et marketing digital
-        </p>
+        <div className="relative z-10 max-w-[1200px] mx-auto px-5 sm:px-8">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left Column */}
+            <div className="lg:col-span-7 space-y-5">
+              {hero.showBadge && hero.badgeText && (
+                <div className="hero-stagger inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-cream/15 backdrop-blur-md border border-brand-cream/25 text-brand-cream text-xs font-medium">
+                  <span className="w-2 h-2 rounded-full bg-[#E89B7E]" />
+                  <span>{hero.badgeText}</span>
+                </div>
+              )}
 
-        {/* Location badge */}
-        <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card">
-          <MapPin className="w-4 h-4 text-brand-rose" />
-          <span className="text-sm text-white/70">Lille, France</span>
+              <h1 className="hero-stagger font-heading text-brand-cream text-[38px] sm:text-[52px] lg:text-[62px] font-semibold leading-[1.06] tracking-tight">
+                {hero.firstName}{' '}
+                <span className="text-brand-terracotta-soft font-medium">
+                  {hero.lastName}
+                </span>
+              </h1>
+
+              <p className="hero-stagger text-lg sm:text-xl lg:text-2xl text-brand-cream/90 font-body font-normal leading-snug max-w-xl">
+                {hero.role}
+              </p>
+
+              <p className="hero-stagger text-sm sm:text-base text-brand-cream/75 font-body leading-relaxed max-w-lg">
+                {hero.intro}
+              </p>
+
+              <div className="hero-stagger flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  onClick={() => scrollTo('#projects')}
+                  className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-brand-terracotta-soft hover:bg-brand-cream text-brand-ink text-sm font-medium transition-colors group"
+                >
+                  <span>{hero.primaryCtaLabel}</span>
+                  <span className="w-8 h-8 rounded-full bg-brand-ink text-brand-cream flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
+                </button>
+
+                {activeCvSrc && (
+                  <button
+                    type="button"
+                    onClick={() => openOrDownloadPdf(activeCvSrc, activeCvName)}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-ink/80 hover:bg-brand-ink text-brand-cream border border-brand-cream/20 text-sm font-medium transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>{hero.secondaryCtaLabel}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Right Column: Clean Rounded Portrait */}
+            <div className="hero-stagger lg:col-span-5 flex justify-center lg:justify-end">
+              <div className="w-full max-w-[330px] sm:max-w-[360px]">
+                <div className="rounded-[24px] overflow-hidden border border-brand-cream/25 shadow-2xl aspect-[4/4.6] bg-brand-espresso/40">
+                  {portraitSrc && (
+                    <img
+                      src={portraitSrc}
+                      alt={`${hero.firstName} ${hero.lastName} — ${hero.role}`}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

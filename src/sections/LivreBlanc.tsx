@@ -1,39 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useState } from 'react';
 import {
-  BookOpen,
-  Download,
-  X,
-  CheckCircle,
   ArrowRight,
+  CheckCircle,
+  Download,
   Lock,
   Mail,
   User,
-  ChevronRight,
+  X,
 } from 'lucide-react';
-import livreBlanCover from '../assets/images/livre-blanc-photo.jpeg';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
+import { usePortfolioContent } from '../context/PortfolioContentContext';
+import { resolveAssetSrc } from '../data/defaultPortfolioContent';
 
-gsap.registerPlugin(ScrollTrigger);
-
-// ─── Types ───────────────────────────────────────────────────────────────────
 interface LivreBlancModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-// ─── Points clés du livre blanc ──────────────────────────────────────────────
-const highlights = [
-  'Comprendre comment le contenu influence les décisions d’achat en B2B',
-  'Construire une stratégie de contenu qui attire les bons prospects',
-  'Créer et diffuser des contenus réellement utiles et performants',
-  'Transformer son contenu en opportunités commerciales',
-];
-
-// ─── Modal Formulaire ─────────────────────────────────────────────────────────
 export const LivreBlancModal = ({ isOpen, onClose }: LivreBlancModalProps) => {
+  const { content } = usePortfolioContent();
+  const { pdfUrl } = content.general.livreBlanc;
+
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -41,22 +29,12 @@ export const LivreBlancModal = ({ isOpen, onClose }: LivreBlancModalProps) => {
   });
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
-  const modalRef = useRef<HTMLDivElement>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
 
-  // Trap scroll when open
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
-      // Animate in
-      if (modalRef.current && overlayRef.current) {
-        gsap.fromTo(overlayRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3 });
-        gsap.fromTo(
-          modalRef.current,
-          { opacity: 0, y: 40, scale: 0.96 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'power3.out' }
-        );
-      }
+      setStatus('idle');
+      setErrorMsg('');
     } else {
       document.body.style.overflow = '';
     }
@@ -65,7 +43,6 @@ export const LivreBlancModal = ({ isOpen, onClose }: LivreBlancModalProps) => {
     };
   }, [isOpen]);
 
-  // Close on Escape
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) onClose();
@@ -76,27 +53,47 @@ export const LivreBlancModal = ({ isOpen, onClose }: LivreBlancModalProps) => {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    if (status === 'error') {
+      setStatus('idle');
+      setErrorMsg('');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const firstName = formData.firstName.trim();
+    const lastName = formData.lastName.trim();
+    const email = formData.email.trim();
+
+    if (!firstName || !lastName || !email) {
+      setErrorMsg('Merci de renseigner votre prénom, votre nom et votre adresse e-mail.');
+      setStatus('error');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setErrorMsg('Veuillez saisir une adresse e-mail valide.');
+      setStatus('error');
+      return;
+    }
+
     setStatus('submitting');
     setErrorMsg('');
 
     try {
       if (db) {
-        await addDoc(collection(db!, 'downloads'), {
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          email: formData.email,
+        await addDoc(collection(db, 'downloads'), {
+          firstName,
+          lastName,
+          email,
           createdAt: serverTimestamp(),
         });
       } else {
-        // Mode simulation si Firebase n'est pas encore configuré
-        await new Promise((r) => setTimeout(r, 1200));
+        await new Promise((r) => setTimeout(r, 900));
         console.warn('[Livre Blanc] Firebase non configuré. Enregistrement simulé.');
       }
-      
       setStatus('success');
     } catch (error) {
       console.error('[Livre Blanc] Erreur:', error);
@@ -113,78 +110,69 @@ export const LivreBlancModal = ({ isOpen, onClose }: LivreBlancModalProps) => {
 
   return (
     <div className="fixed inset-0 z-[300] flex items-center justify-center p-4">
-      {/* Overlay */}
       <div
-        ref={overlayRef}
-        className="absolute inset-0 bg-brand-dark/95 backdrop-blur-xl"
+        className="absolute inset-0 bg-brand-espresso/75 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      {/* Modal card */}
       <div
-        ref={modalRef}
-        className="relative w-full max-w-lg glass-card-strong rounded-3xl overflow-hidden shadow-2xl"
+        className="relative w-full max-w-lg rounded-[8px] bg-brand-cream border border-brand-border overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Gradient top bar */}
-        <div className="h-1 bg-gradient-to-r from-brand-rose via-brand-purple to-brand-rose" />
+        <div className="h-1 bg-brand-terracotta" />
 
-        {/* Close button */}
         <button
           id="livre-blanc-modal-close"
           onClick={onClose}
-          className="absolute top-5 right-5 w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white/60 hover:text-white hover:bg-brand-rose/20 transition-all duration-200"
+          className="absolute top-5 right-5 w-9 h-9 rounded-full border border-brand-border bg-brand-paper flex items-center justify-center text-brand-stone hover:text-brand-ink hover:border-brand-terracotta transition-colors"
           aria-label="Fermer"
         >
           <X className="w-4 h-4" />
         </button>
 
-        <div className="p-8">
+        <div className="p-7 sm:p-8">
           {status === 'success' ? (
-            /* ── État succès ──────────────────────────────────────────────── */
-            <div className="text-center py-8 animate-in fade-in duration-500">
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-brand-rose/20 to-brand-purple/20 border border-brand-rose/30 flex items-center justify-center mx-auto mb-6">
-                <CheckCircle className="w-10 h-10 text-brand-rose" />
+            <div className="text-center py-6 space-y-5">
+              <div className="w-16 h-16 rounded-full bg-brand-terracotta-soft border border-brand-terracotta/25 flex items-center justify-center mx-auto">
+                <CheckCircle className="w-8 h-8 text-brand-terracotta" />
               </div>
-              <h3 className="text-2xl font-heading font-bold text-white mb-3">
-                Merci <span className="text-white font-medium">{formData.firstName}</span> !
-              </h3>
-              <p className="text-white/50 text-sm leading-relaxed mb-8">
-                Votre demande a bien été enregistrée. Vous pouvez maintenant télécharger le livre blanc.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <div className="space-y-2">
+                <h3 className="font-heading text-2xl font-semibold text-brand-ink">
+                  Merci {formData.firstName} !
+                </h3>
+                <p className="text-brand-stone text-sm leading-relaxed">
+                  Votre demande a bien été enregistrée. Vous pouvez maintenant télécharger le livre blanc.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
                 <a
-                  href="/LIVRE BLANC - Ndeye Awa DIOP.pdf"
-                  download="LIVRE BLANC - Ndeye Awa DIOP.pdf"
-                  className="btn-primary py-3 px-6 text-sm flex justify-center items-center gap-2 no-underline"
+                  href={pdfUrl || '/LIVRE BLANC - Ndeye Awa DIOP.pdf'}
+                  download={
+                    !pdfUrl || pdfUrl.startsWith('/')
+                      ? 'LIVRE BLANC - Ndeye Awa DIOP.pdf'
+                      : undefined
+                  }
+                  target={pdfUrl?.startsWith('http') ? '_blank' : undefined}
+                  rel={pdfUrl?.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  className="btn-primary py-3 px-6 text-sm no-underline"
                 >
                   <Download className="w-4 h-4" />
-                  Télécharger le PDF
+                  <span>Télécharger le PDF</span>
                 </a>
-                <button
-                  onClick={onClose}
-                  className="btn-outline py-3 px-6 text-sm flex justify-center items-center"
-                >
+                <button onClick={onClose} className="btn-outline py-3 px-6 text-sm">
                   Fermer
                 </button>
               </div>
             </div>
           ) : (
-            /* ── Formulaire ───────────────────────────────────────────────── */
-            <>
-              {/* Header */}
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-rose/20 to-brand-purple/20 border border-brand-rose/20 flex items-center justify-center">
-                  <BookOpen className="w-6 h-6 text-brand-rose" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-heading font-bold text-white">
-                    Télécharger le livre blanc
-                  </h3>
-                  <p className="text-white/50 text-xs mt-0.5">
-                    Téléchargement immédiat · 100% gratuit
-                  </p>
-                </div>
+            <div className="space-y-6">
+              <div className="pr-10 space-y-1">
+                <h3 className="font-heading text-2xl font-semibold text-brand-ink">
+                  Télécharger le livre blanc
+                </h3>
+                <p className="text-brand-muted text-xs">
+                  Téléchargement immédiat · 100% gratuit
+                </p>
               </div>
 
               <form
@@ -193,17 +181,16 @@ export const LivreBlancModal = ({ isOpen, onClose }: LivreBlancModalProps) => {
                 className="space-y-4"
                 noValidate
               >
-                {/* Prénom + Nom */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid sm:grid-cols-2 gap-3">
                   <div>
                     <label
                       htmlFor="lb-firstName"
-                      className="block text-xs font-medium text-white/60 mb-1.5 uppercase tracking-wider"
+                      className="block text-xs font-medium text-brand-stone mb-1.5"
                     >
                       Prénom *
                     </label>
                     <div className="relative">
-                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-muted" />
                       <input
                         type="text"
                         id="lb-firstName"
@@ -212,19 +199,19 @@ export const LivreBlancModal = ({ isOpen, onClose }: LivreBlancModalProps) => {
                         value={formData.firstName}
                         onChange={handleChange}
                         placeholder="Marie"
-                        className="w-full pl-9 pr-3 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-brand-rose focus:ring-2 focus:ring-brand-rose/20 outline-none transition-all text-white placeholder:text-white/20 text-sm"
+                        className="ada-warm-input pl-10"
                       />
                     </div>
                   </div>
                   <div>
                     <label
                       htmlFor="lb-lastName"
-                      className="block text-xs font-medium text-white/60 mb-1.5 uppercase tracking-wider"
+                      className="block text-xs font-medium text-brand-stone mb-1.5"
                     >
                       Nom *
                     </label>
                     <div className="relative">
-                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-muted" />
                       <input
                         type="text"
                         id="lb-lastName"
@@ -233,22 +220,21 @@ export const LivreBlancModal = ({ isOpen, onClose }: LivreBlancModalProps) => {
                         value={formData.lastName}
                         onChange={handleChange}
                         placeholder="Dupont"
-                        className="w-full pl-9 pr-3 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-brand-rose focus:ring-2 focus:ring-brand-rose/20 outline-none transition-all text-white placeholder:text-white/20 text-sm"
+                        className="ada-warm-input pl-10"
                       />
                     </div>
                   </div>
                 </div>
 
-                {/* Email */}
                 <div>
                   <label
                     htmlFor="lb-email"
-                    className="block text-xs font-medium text-white/60 mb-1.5 uppercase tracking-wider"
+                    className="block text-xs font-medium text-brand-stone mb-1.5"
                   >
                     Adresse e-mail *
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-muted" />
                     <input
                       type="email"
                       id="lb-email"
@@ -257,45 +243,39 @@ export const LivreBlancModal = ({ isOpen, onClose }: LivreBlancModalProps) => {
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="marie@exemple.com"
-                      className="w-full pl-9 pr-3 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-brand-rose focus:ring-2 focus:ring-brand-rose/20 outline-none transition-all text-white placeholder:text-white/20 text-sm"
+                      className="ada-warm-input pl-10"
                     />
                   </div>
                 </div>
 
-                {/* Error state */}
                 {status === 'error' && (
-                  <p className="text-brand-rose text-xs bg-brand-rose/10 border border-brand-rose/20 rounded-xl px-4 py-3">
-                    ⚠ {errorMsg || 'Une erreur est survenue. Veuillez réessayer.'}
+                  <p className="text-brand-terracotta-dark text-xs bg-brand-terracotta-soft border border-brand-terracotta/25 rounded-[4px] px-4 py-3">
+                    {errorMsg || 'Une erreur est survenue. Veuillez réessayer.'}
                   </p>
                 )}
 
-                {/* Submit button */}
                 <button
                   id="livre-blanc-submit"
                   type="submit"
                   disabled={status === 'submitting'}
-                  className="w-full btn-primary flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full btn-primary disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {status === 'submitting' ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Envoi en cours…
-                    </>
+                    <span>Envoi en cours…</span>
                   ) : (
                     <>
                       <Download className="w-4 h-4" />
-                      Télécharger le livre blanc
+                      <span>Télécharger le livre blanc</span>
                     </>
                   )}
                 </button>
 
-                {/* Trust signal */}
-                <p className="text-center text-white/30 text-xs flex items-center justify-center gap-1.5">
+                <p className="text-center text-brand-muted text-xs flex items-center justify-center gap-1.5">
                   <Lock className="w-3 h-3" />
-                  Vos données sont confidentielles · Aucun spam
+                  <span>Vos données sont confidentielles · Aucun spam</span>
                 </p>
               </form>
-            </>
+            </div>
           )}
         </div>
       </div>
@@ -303,152 +283,97 @@ export const LivreBlancModal = ({ isOpen, onClose }: LivreBlancModalProps) => {
   );
 };
 
-// ─── Section Livre Blanc ──────────────────────────────────────────────────────
 interface LivreBlancProps {
   onOpenModal: () => void;
 }
 
 const LivreBlanc = ({ onOpenModal }: LivreBlancProps) => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Content slide in from left
-      gsap.fromTo(
-        contentRef.current,
-        { x: -60, opacity: 0 },
-        {
-          x: 0,
-          opacity: 1,
-          duration: 0.9,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 75%',
-            once: true,
-          },
-        }
-      );
-
-      // Image slide in from right
-      gsap.fromTo(
-        imageRef.current,
-        { x: 60, opacity: 0, rotateY: 15 },
-        {
-          x: 0,
-          opacity: 1,
-          rotateY: 0,
-          duration: 1,
-          ease: 'power3.out',
-          delay: 0.15,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 75%',
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  const { content } = usePortfolioContent();
+  const lb = content.general.livreBlanc;
+  const coverSrc = resolveAssetSrc(lb.coverImage);
 
   return (
-    <section
-      ref={sectionRef}
-      id="livreblanc"
-      className="relative py-24 bg-brand-dark overflow-hidden"
-    >
-      {/* Background glow */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-96 h-96 bg-brand-rose/8 rounded-full blur-[120px]" />
-        <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-96 h-96 bg-brand-purple/8 rounded-full blur-[120px]" />
-      </div>
+    <section id="livreblanc" className="py-12 sm:py-16 bg-brand-espresso text-brand-cream">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-8">
+        {/* Clean Left-Aligned Single-Line Header */}
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#E89B7E]">
+            <span className="w-8 h-[2px] bg-brand-terracotta rounded-full" />
+            <span>{lb.kicker}</span>
+          </div>
+          <h2 className="font-heading text-3xl sm:text-[40px] font-semibold text-brand-cream leading-tight">
+            {lb.titlePrefix}{' '}
+            <span className="text-[#E89B7E]">{lb.titleHighlight}</span>
+          </h2>
+          <p className="text-sm sm:text-base text-brand-cream/75 max-w-3xl leading-relaxed">
+            {lb.intro}
+          </p>
+        </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-8">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-
-          {/* ── Contenu ────────────────────────────────────────────────────── */}
-          <div ref={contentRef} className="will-change-transform">
-            {/* Label */}
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-1 bg-brand-rose rounded-full" />
-              <span className="text-white/50 text-sm uppercase tracking-widest">
-                Ressource gratuite
-              </span>
-            </div>
-
-            <h2 className="text-4xl sm:text-5xl font-heading font-bold text-white mb-4 leading-tight">
-              Mon{' '}
-              <span className="text-gradient">Livre Blanc</span>
-            </h2>
-
-            <p className="text-white/60 text-lg leading-relaxed mb-8">
-              Un guide pratique pour transformer votre contenu en véritable levier d’acquisition client avec une méthode claire, des exemples concrets et des conseils directement applicables.
-            </p>
-
-            {/* Points clés */}
-            <ul className="space-y-3 mb-10">
-              {highlights.map((point, i) => (
-                <li
-                  key={i}
-                  className="flex items-start gap-3 p-3 rounded-2xl bg-white/3 border border-white/5 hover:border-brand-rose/20 hover:bg-brand-rose/5 transition-all duration-300"
-                >
-                  <ChevronRight className="w-4 h-4 text-brand-rose mt-0.5 flex-shrink-0" />
-                  <span className="text-white/70 text-sm leading-relaxed">{point}</span>
-                </li>
-              ))}
-            </ul>
-
-            {/* Badge "gratuit" + CTA */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <button
-                id="livre-blanc-section-cta"
-                onClick={onOpenModal}
-                className="btn-primary flex items-center gap-2 group"
+        {/* 3-Part Ada Showcase Layout: Highlights Left · Cover Center · Action Card Right */}
+        <div className="grid lg:grid-cols-12 gap-6 items-stretch">
+          {/* Left: 4 numbered pillars */}
+          <div className="lg:col-span-4 flex flex-col justify-between gap-3">
+            {lb.highlights.map((point, i) => (
+              <div
+                key={i}
+                className="flex-1 rounded-[8px] border border-brand-cream/12 bg-white/[0.04] p-4 flex items-start gap-3"
               >
-                <BookOpen className="w-4 h-4" />
-                Recevoir le livre blanc
-                <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
-              </button>
+                <span className="font-heading font-semibold text-sm text-[#E89B7E] shrink-0 mt-0.5">
+                  0{i + 1}
+                </span>
+                <p className="text-sm text-brand-cream/85 leading-relaxed">{point}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Center: Book cover photography */}
+          <div className="lg:col-span-5">
+            <div
+              onClick={onOpenModal}
+              className="group relative cursor-pointer h-full min-h-[300px] rounded-[8px] overflow-hidden border border-brand-cream/15"
+            >
+              {coverSrc && (
+                <img
+                  src={coverSrc}
+                  alt="Livre Blanc par Ndeye Awa Diop"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                  loading="lazy"
+                />
+              )}
+              <div className="absolute top-4 left-4">
+                <span className="px-3.5 py-1 rounded-full bg-brand-terracotta text-brand-cream text-[11px] font-semibold uppercase tracking-wider">
+                  Gratuit
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* ── Visuel ─────────────────────────────────────────────────────── */}
-          <div ref={imageRef} className="will-change-transform flex justify-center lg:justify-end">
-            <div className="relative group cursor-pointer" onClick={onOpenModal}>
-              {/* Glow effect derrière l'image */}
-              <div className="absolute inset-0 bg-gradient-to-br from-brand-rose/30 to-brand-purple/30 rounded-3xl blur-2xl scale-95 group-hover:scale-100 transition-transform duration-500" />
-
-              {/* Card mockup */}
-              <div className="relative glass-card-strong rounded-3xl overflow-hidden shadow-card group-hover:shadow-card-hover hover-lift border border-white/10">
-                {/* Gradient bar */}
-                <div className="h-1.5 bg-gradient-to-r from-brand-rose to-brand-purple" />
-
-                <div className="p-2">
-                  <img
-                    src={livreBlanCover}
-                    alt="Livre Blanc — Communication Digitale par Awa Diop"
-                    className="w-full max-w-md rounded-2xl object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                    loading="lazy"
-                  />
-                </div>
-
-                {/* Overlay CTA au hover */}
-                <div className="absolute inset-0 bg-brand-dark/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center rounded-3xl">
-                  <div className="flex items-center gap-2 px-6 py-3 bg-brand-rose rounded-2xl text-white font-semibold text-sm shadow-glow">
-                    <Download className="w-4 h-4" />
-                    Recevoir gratuitement
-                  </div>
-                </div>
+          {/* Right: Warm Cream Conversion Card */}
+          <div className="lg:col-span-3">
+            <div className="h-full rounded-[8px] bg-brand-cream text-brand-ink p-6 flex flex-col justify-between gap-6">
+              <div className="space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-terracotta">
+                  {lb.cardKicker}
+                </p>
+                <p className="font-heading text-4xl font-semibold text-brand-ink leading-none">
+                  {lb.cardMetric}
+                </p>
+                <p className="text-sm text-brand-stone leading-relaxed">
+                  {lb.cardDescription}
+                </p>
               </div>
 
-              {/* Badge flottant */}
-              <div className="absolute -top-4 -right-4 px-4 py-2 bg-gradient-to-r from-brand-rose to-brand-purple rounded-2xl text-white text-xs font-bold shadow-glow animate-pulse-glow">
-                GRATUIT
-              </div>
+              <button
+                id="livre-blanc-section-cta"
+                onClick={onOpenModal}
+                className="w-full btn-ada-terracotta justify-between group"
+              >
+                <span>{lb.ctaLabel}</span>
+                <span className="w-7 h-7 rounded-full bg-brand-ink text-brand-cream flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5">
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </button>
             </div>
           </div>
         </div>
