@@ -110,7 +110,7 @@ function App({ scrollToLivreBlanc = false }: AppProps) {
       )}
 
       {/* Ada Floating Rounded-Pill Sticky Navigation Bar */}
-      <div className="sticky top-2.5 sm:top-3 z-[100] px-3 sm:px-6 pointer-events-none">
+      <div className="sticky top-2.5 sm:top-3 z-[100] pt-2.5 sm:pt-3 px-3 sm:px-6 pointer-events-none">
         <header className="pointer-events-auto max-w-[1200px] mx-auto rounded-full bg-brand-paper/95 backdrop-blur-md border border-brand-ink/12 shadow-editorial px-3.5 sm:px-5 py-1.5 sm:py-2">
           <div className="flex items-center justify-between gap-4">
             {/* Wordmark */}
@@ -217,7 +217,7 @@ function App({ scrollToLivreBlanc = false }: AppProps) {
       </div>
 
       {/* Main Content — Profil → Projets → Expériences → Compétences → Formations → Livre Blanc → Avis → Contact */}
-      <main className="relative -mt-[64px]">
+      <main className="relative -mt-[76px]">
         <Hero />
         <div id="profile" className="scroll-mt-20">
           <Profile />

@@ -284,7 +284,7 @@ export type PortfolioSectionKey = keyof PortfolioContent;
 export const defaultPortfolioContent: PortfolioContent = {
   cvFile: null,
   general: {
-    showAnnouncementBar: true,
+    showAnnouncementBar: false,
     announcementText: 'Disponible immédiatement — Recherche CDI / CDD',
     cvUrl: '/Cv Awa Diop.pdf',
     cvLabel: 'Télécharger mon CV',
