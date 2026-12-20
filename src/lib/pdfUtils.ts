@@ -76,7 +76,8 @@ export function openOrDownloadPdf(
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      // Keep blob URL alive long enough for iOS Safari's inline PDF viewer
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
       return;
     } catch (err) {
       console.error('[PDF] Erreur téléchargement :', err);
@@ -88,8 +89,10 @@ export function openOrDownloadPdf(
     return;
   }
 
+  const separator = src.includes('?') ? '&' : '?';
+  const freshSrc = `${src}${separator}v=20261220c`;
   const link = document.createElement('a');
-  link.href = src;
+  link.href = freshSrc;
   link.download = fileName;
   document.body.appendChild(link);
   link.click();
