@@ -566,8 +566,13 @@ export default function Admin() {
                   Dans la console Firebase → Firestore Database → onglet <strong>Règles</strong>, autorisez la lecture et l’écriture sur la collection <code className="px-1.5 py-0.5 rounded bg-brand-paper">portfolio_content</code> :
                 </p>
                 <pre className="p-2.5 rounded-[6px] bg-brand-paper border border-brand-border text-[11px] overflow-x-auto">
-{`match /portfolio_content/{docId} {
-  allow read, write: if true;
+{`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /downloads/{docId} { allow read, write: if true; }
+    match /portfolio_content/{docId} { allow read, write: if true; }
+    match /messages/{docId} { allow read, write: if true; }
+  }
 }`}
                 </pre>
               </div>

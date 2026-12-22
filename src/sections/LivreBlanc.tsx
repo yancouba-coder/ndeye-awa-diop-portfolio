@@ -13,6 +13,9 @@ import { db } from '../lib/firebase';
 import { usePortfolioContent } from '../context/PortfolioContentContext';
 import { resolveAssetSrc } from '../data/defaultPortfolioContent';
 
+const WEB3FORMS_ACCESS_KEY =
+  import.meta.env.VITE_WEB3FORMS_KEY || '71d9be90-daa7-41f4-8a7d-f6dfee5916f9';
+
 interface LivreBlancModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -82,25 +85,70 @@ export const LivreBlancModal = ({ isOpen, onClose }: LivreBlancModalProps) => {
     setStatus('submitting');
     setErrorMsg('');
 
-    try {
-      if (db) {
-        await addDoc(collection(db, 'downloads'), {
+    // Capture the lead via BOTH Firebase Firestore and Web3Forms email notification
+    // so an expired Firestore rule never blocks visitors from downloading the PDF.
+    const firestoreTask = db
+      ? addDoc(collection(db, 'downloads'), {
           firstName,
           lastName,
           email,
           createdAt: serverTimestamp(),
-        });
+        })
+          .then(() => true)
+          .catch((err) => {
+            console.warn('[Livre Blanc] Firestore bloqué ou indisponible :', err);
+            return false;
+          })
+      : Promise.resolve(false);
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 9000);
+
+    const web3FormsTask = fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        access_key: WEB3FORMS_ACCESS_KEY,
+        from_name: 'Livre Blanc — Portfolio Awa Diop',
+        subject: `[Livre Blanc] Nouveau téléchargement — ${firstName} ${lastName}`,
+        name: `${firstName} ${lastName}`,
+        email,
+        replyto: email,
+        message: `${firstName} ${lastName} (${email}) vient de télécharger votre Livre Blanc depuis www.awadiop.com.`,
+        botcheck: '',
+      }),
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({ success: false }));
+        return Boolean(res.ok && data.success);
+      })
+      .catch((err) => {
+        console.warn('[Livre Blanc] Notification Web3Forms ignorée :', err);
+        return false;
+      })
+      .finally(() => window.clearTimeout(timeoutId));
+
+    try {
+      const [firestoreOk, emailOk] = await Promise.all([
+        firestoreTask,
+        web3FormsTask,
+      ]);
+
+      if (firestoreOk || emailOk || !db) {
+        setStatus('success');
       } else {
-        await new Promise((r) => setTimeout(r, 900));
-        console.warn('[Livre Blanc] Firebase non configuré. Enregistrement simulé.');
+        setErrorMsg(
+          'Impossible de valider le formulaire pour le moment. Veuillez vérifier votre connexion et réessayer.'
+        );
+        setStatus('error');
       }
-      setStatus('success');
-    } catch (error) {
-      console.error('[Livre Blanc] Erreur:', error);
+    } catch {
       setErrorMsg(
-        error instanceof Error
-          ? error.message
-          : 'Une erreur est survenue. Veuillez réessayer.'
+        'Une erreur temporaire est survenue. Veuillez réessayer dans quelques instants.'
       );
       setStatus('error');
     }
